@@ -29,6 +29,7 @@
   html {
     scroll-behavior: smooth;
     scroll-padding-top: 84px;
+    overflow-x: clip;
   }
   body {
     margin: 0;
@@ -39,7 +40,7 @@
       system-ui,
       sans-serif;
     -webkit-font-smoothing: antialiased;
-    overflow-x: hidden;
+    overflow-x: clip;
   }
   h1,
   h2,
@@ -290,6 +291,41 @@ header .btn.by {
 /* ... (SISA CSS LAINNYA TETAP SAMA SEPERTI SEBELUMNYA) ... */
 .hero {
   padding: clamp(20px, 4vw, 48px) 0 clamp(48px, 6vw, 80px);
+}
+/* Semua section landing — hero, tentang, layanan, keunggulan, armada,
+   testimoni, langkah/bergabung, kontak — memenuhi satu layar penuh.
+   Mobile tetap responsif: aturan @media (max-width: 900px) di bawah
+   mengatur tata letaknya, min-height hanya batas bawah. */
+main > section {
+  min-height: calc(100vh - 76px);
+  min-height: calc(100dvh - 76px);
+  display: flex;
+  align-items: center;
+}
+main > section > .w {
+  width: 100%;
+}
+/* Laptop kecil (layar pendek): rapatkan supaya tetap muat satu layar. */
+@media (min-width: 901px) and (max-height: 820px) {
+  .hero {
+    padding-top: 12px;
+    padding-bottom: 22px;
+  }
+  .hg {
+    row-gap: 14px;
+  }
+  .stg {
+    min-height: min(44vh, 420px);
+  }
+  h1 {
+    font-size: clamp(2.1rem, 4.4vw, 3.5rem);
+  }
+  .sub {
+    margin-top: 12px;
+  }
+  .cta {
+    margin-top: 18px;
+  }
 }
 .hg {
   display: grid;
@@ -835,12 +871,14 @@ h1 .ln span {
   background: #fbf7ef;
   color: #1c1c1f;
 }
-.grid {
+/* Fleet — di-scope ke #armada supaya tidak bentrok dengan class
+   Tailwind `.grid` di section lain (testimoni, footer). */
+#armada .grid {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
   gap: 20px;
 }
-.car {
+#armada .car {
   position: relative;
   border-radius: 22px;
   background: linear-gradient(160deg, #2a2a2e, #1c1c1f);
@@ -850,12 +888,17 @@ h1 .ln span {
     transform 0.3s,
     border-color 0.3s;
 }
-.car:hover {
+#armada .car:hover {
   transform: translateY(-6px);
   border-color: rgba(169, 130, 46, 0.55);
 }
-.car[hidden] {
+#armada .car[hidden] {
   display: none;
+}
+/* Kartu tanpa foto: beri ruang untuk badge "Terlaris" agar tidak
+   menimpa judul. */
+#armada .car:has(.bs):not(:has(.cp)) {
+  padding-top: 54px;
 }
 .cp {
   aspect-ratio: 1.55;
@@ -1110,6 +1153,10 @@ footer {
   display: none;
 }
 @media (max-width: 900px) {
+  /* `header nav` punya specificity lebih tinggi dari `nav`, jadi harus
+     ditulis lengkap — kalau tidak, menu desktop tetap tampil dan
+     mendorong halaman melebar (scroll horizontal). */
+  header nav,
   nav {
     display: none;
   }
@@ -1118,6 +1165,12 @@ footer {
   }
   .nb > .btn {
     display: none;
+  }
+  .nb {
+    min-width: 0;
+  }
+  .lg {
+    min-width: 0;
   }
   .mm {
     position: fixed;
@@ -1130,6 +1183,8 @@ footer {
     opacity: 0;
     visibility: hidden;
     transition: 0.3s;
+    overflow-y: auto;
+    overscroll-behavior: contain;
   }
   .mm.open {
     opacity: 1;
@@ -1154,9 +1209,34 @@ footer {
   .hg {
     grid-template-columns: 1fr;
     grid-template-areas: "t" "s" "c" "f";
+    row-gap: 20px;
+  }
+  /* Semua section tetap satu layar di HP, tapi konten tidak mepet. */
+  main > section {
+    min-height: calc(100svh - 76px);
+    padding-top: 28px;
+    padding-bottom: 36px;
+    align-items: flex-start;
+  }
+  /* Hero tetap full satu layar; section lain mengikuti tinggi konten
+     supaya tidak ada ruang kosong besar di HP. */
+  main > section:not(.hero) {
+    min-height: auto;
+  }
+  main > section.sec {
+    padding-top: 32px;
+    padding-bottom: 40px;
+  }
+  main > section > .w {
+    width: 100%;
   }
   .stg {
-    min-height: 300px;
+    min-height: 260px;
+  }
+  /* Foto mobil jangan melebar keluar layar di HP. */
+  .carimg {
+    left: 0;
+    width: 100%;
   }
   .ctl {
     justify-content: center;
@@ -1174,14 +1254,14 @@ footer {
   .g3 {
     grid-template-columns: 1fr;
   }
-  .grid {
+  #armada .grid {
     display: flex;
     overflow-x: auto;
     scroll-snap-type: x mandatory;
     margin-inline: -18px;
     padding: 0 18px 12px;
   }
-  .car {
+  #armada .car {
     flex: none;
     width: 78vw;
     max-width: 340px;
@@ -1193,22 +1273,209 @@ footer {
   }
   .steps::before,
   .steps::after {
-    inset: 27px auto 27px 27px;
+    top: 0;
+    bottom: 0;
+    left: 50%;
+    right: auto;
     width: 3px;
     height: auto;
+    transform: translateX(-50%);
   }
   .steps::after {
-    height: calc((100% - 54px) * var(--p, 0));
+    height: calc(100% * var(--p, 0));
   }
   .steps li {
-    text-align: left;
-    padding-left: 78px;
+    text-align: center;
+    padding-left: 0;
+    /* Tutupi garis timeline di belakang teks; garis hanya terlihat di
+       celah antar langkah. z-index agar di atas garis progres (::after). */
+    background: var(--surf);
+    z-index: 1;
   }
   .steps b {
-    position: absolute;
-    left: 0;
-    top: 0;
-    margin: 0;
+    position: relative;
+    left: auto;
+    top: auto;
+    margin: 0 auto 16px;
+  }
+
+  /* ===== Mobile: semua konten landing rata tengah ===== */
+  main > section {
+    text-align: center;
+  }
+  main > section .lead,
+  main > section .sub {
+    margin-inline: auto;
+  }
+  main > section .cta {
+    justify-content: center;
+  }
+
+  /* Hero: panggung & chip di tengah. */
+  .hero .yc {
+    left: 10%;
+    right: auto;
+    width: 80%;
+    transform-origin: center;
+  }
+  .hero .sky {
+    left: 25%;
+    width: 50%;
+  }
+  .hero .ch {
+    left: 50%;
+    right: auto;
+    top: 4%;
+    transform: translateX(-50%);
+  }
+  .trio div {
+    align-items: center;
+    text-align: center;
+  }
+  .trio .ms {
+    margin-inline: auto;
+  }
+
+  /* Tentang. */
+  .ck {
+    justify-items: center;
+  }
+  .ck li {
+    justify-content: center;
+    text-align: center;
+  }
+  .stat {
+    text-align: center;
+  }
+
+  /* Layanan. */
+  .g3 {
+    text-align: center !important;
+  }
+  .card .ib {
+    margin-inline: auto;
+  }
+
+  /* Keunggulan. */
+  .wyr li {
+    grid-template-columns: 1fr;
+    justify-items: center;
+    text-align: center;
+    gap: 10px;
+    padding: 22px 8px;
+  }
+
+  /* Armada. */
+  #armada .fh {
+    justify-content: center;
+  }
+  #armada .tabs {
+    justify-content: center;
+    justify-content: safe center;
+  }
+  #armada .car {
+    text-align: center;
+  }
+  #armada .cf {
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+  }
+  #armada .bs {
+    left: 50%;
+    transform: translateX(-50%);
+  }
+
+  /* Testimoni. */
+  #testimoni .bg-surf > div:first-child,
+  #testimoni .bg-surf > div:last-child {
+    justify-content: center;
+  }
+
+  /* Kontak. */
+  #kontak .wa {
+    justify-content: center;
+    text-align: center;
+  }
+  #kontak .kti {
+    flex-direction: column;
+    text-align: center;
+    gap: 10px;
+  }
+  #kontak .kti .ib {
+    margin-inline: auto;
+  }
+  #kontak .so {
+    justify-content: center;
+  }
+
+  /* Footer. */
+  footer {
+    text-align: center;
+  }
+  footer .grid > div:first-child > .flex {
+    justify-content: center;
+  }
+  footer ul li {
+    justify-content: center;
+  }
+  footer .grid > div:last-child .flex {
+    justify-content: center;
+  }
+  footer .border-t {
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+  footer .border-t > div {
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+}
+
+/* Handphone kecil: rapatkan tipografi & komponen agar muat satu layar. */
+@media (max-width: 600px) {
+  main > section {
+    padding-top: 20px;
+    padding-bottom: 28px;
+  }
+  main > section.sec {
+    padding-top: 24px;
+    padding-bottom: 32px;
+  }
+  .hero h1 {
+    font-size: clamp(2rem, 10vw, 2.8rem);
+  }
+  .sub {
+    font-size: 0.98rem;
+    margin-top: 10px;
+  }
+  .cta {
+    margin-top: 18px;
+    flex-direction: column;
+  }
+  /* Di HP, tombol CTA ditumpuk penuh supaya teks tidak terpotong. */
+  .cta .btn {
+    flex: 0 0 auto;
+    width: 100%;
+    justify-content: center;
+  }
+  .stg {
+    min-height: 220px;
+  }
+  .ch {
+    padding: 8px 12px;
+  }
+  .ch .ms {
+    font-size: 20px;
+  }
+  .trio {
+    gap: 10px;
+  }
+  .trio div {
+    font-size: 0.72rem;
+  }
+  .trio .ms {
+    font-size: 22px;
   }
 }
 

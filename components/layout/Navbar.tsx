@@ -29,6 +29,13 @@ export default function Navbar() {
   const [active, setActive] = useState("");
   const pathname = usePathname();
 
+  // Di halaman selain Beranda, menu aktif ditentukan dari URL (tanpa
+  // setState di effect). Di Beranda, ikuti highlight saat scroll.
+  const activeId =
+    pathname === "/"
+      ? active
+      : (NAV_ITEMS.find((i) => i.href === pathname)?.id ?? "");
+
   const handleNavClick = (
     e: React.MouseEvent<HTMLAnchorElement>,
     href: string,
@@ -77,8 +84,6 @@ export default function Navbar() {
 
     // 2. Highlight menu saat scroll (hanya di halaman Beranda)
     if (pathname !== "/") {
-      const item = NAV_ITEMS.find((i) => i.href === pathname);
-      setActive(item ? item.id : "");
       return;
     }
 
@@ -114,6 +119,16 @@ export default function Navbar() {
     return () => window.removeEventListener("scroll", handleScroll);
   }, [pathname]);
 
+  // Kunci scroll halaman selama menu mobile terbuka.
+  useEffect(() => {
+    if (!mobileMenuOpen) return;
+    const prev = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => {
+      document.body.style.overflow = prev;
+    };
+  }, [mobileMenuOpen]);
+
   return (
     <>
       <header>
@@ -143,7 +158,7 @@ export default function Navbar() {
                   <Link
                     href={item.href}
                     onClick={(e) => handleNavClick(e, item.href)}
-                    className={active === item.id ? "on" : ""}
+                    className={activeId === item.id ? "on" : ""}
                   >
                     {item.label}
                   </Link>
@@ -165,8 +180,9 @@ export default function Navbar() {
 
           <button
             className="hm"
-            aria-label="Menu"
+            aria-label={mobileMenuOpen ? "Tutup menu" : "Buka menu"}
             aria-expanded={mobileMenuOpen}
+            aria-controls="mobile-menu"
             onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
           >
             <span className="ms text-[30px]">
@@ -179,13 +195,13 @@ export default function Navbar() {
         </div>
       </header>
 
-      <div className={`mm ${mobileMenuOpen ? "open" : ""}`}>
+      <div id="mobile-menu" className={`mm ${mobileMenuOpen ? "open" : ""}`}>
         {NAV_ITEMS.map((item) => (
           <Link
             key={item.id}
             href={item.href}
             onClick={(e) => handleNavClick(e, item.href)}
-            className={active === item.id ? "text-y" : ""}
+            className={activeId === item.id ? "text-y" : ""}
           >
             {item.id === "bergabung" ? "Cara Bergabung" : item.label}{" "}
             <span className="ms">

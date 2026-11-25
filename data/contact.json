@@ -23,18 +23,15 @@
   "commitments": [
     {
       "title": "Armada Prima",
-      "description": "Unit selalu dirawat berkala dan bebas mogok.",
-      "icon": "directions_car"
+      "description": "Unit selalu dirawat berkala dan bebas mogok."
     },
     {
       "title": "Layanan Siaga",
-      "description": "CS dan bantuan darurat 24 jam siap membantu.",
-      "icon": "support_agent"
+      "description": "CS dan bantuan darurat 24 jam siap membantu."
     },
     {
       "title": "Setoran Ringan",
-      "description": "Skema pembayaran transparan tanpa biaya tersembunyi.",
-      "icon": "wallet"
+      "description": "Skema pembayaran transparan tanpa biaya tersembunyi."
     }
   ],
   "heroHeadlines": [

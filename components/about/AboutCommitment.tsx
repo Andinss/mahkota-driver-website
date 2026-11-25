@@ -2,6 +2,7 @@
 
 import { useEffect, useRef } from "react";
 import Icon from "@/components/ui/Icon";
+import { COMMITMENT_ICONS, iconAt } from "@/lib/content-icons";
 import type { ContactData, StatisticsData } from "@/types/content";
 import StatCounter from "@/components/ui/StatCounter";
 
@@ -50,7 +51,7 @@ export default function AboutCommitment({
               <span className="kn">0{index + 1}</span>
               {/* text-white dihapus */}
               <span className="ib">
-                <Icon name={item.icon} />
+                <Icon icon={iconAt(COMMITMENT_ICONS, index)} />
               </span>
               <h3>{item.title}</h3>
               <p>{item.description}</p>

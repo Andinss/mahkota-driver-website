@@ -4,29 +4,25 @@
       "id": "step-1",
       "order": 1,
       "title": "Isi Formulir",
-      "description": "Isi data diri dan pilih armada yang diinginkan.",
-      "icon": "assignment"
+      "description": "Isi data diri dan pilih armada yang diinginkan."
     },
     {
       "id": "step-2",
       "order": 2,
       "title": "Verifikasi Data",
-      "description": "Tim kami memverifikasi data Anda via WhatsApp.",
-      "icon": "check_circle"
+      "description": "Tim kami memverifikasi data Anda via WhatsApp."
     },
     {
       "id": "step-3",
       "order": 3,
       "title": "Tanda Tangan Kontrak",
-      "description": "Tanda tangan kontrak digital tanpa perlu datang ke kantor.",
-      "icon": "draw"
+      "description": "Tanda tangan kontrak digital tanpa perlu datang ke kantor."
     },
     {
       "id": "step-4",
       "order": 4,
       "title": "Ambil Kunci & Mulai Narik",
-      "description": "Ambil kunci di lokasi yang ditentukan dan mulai beroperasi.",
-      "icon": "directions_car"
+      "description": "Ambil kunci di lokasi yang ditentukan dan mulai beroperasi."
     }
   ],
   "estimateMinutes": 10

@@ -1,7 +1,10 @@
 import { NextResponse } from "next/server";
-import { isAuthenticated } from "@/lib/auth";
-import { readFile, writeFile } from "fs/promises";
-import path from "path";
+import {
+  getAdminUser,
+  getSession,
+  isAuthenticated,
+  updateAdminPassword,
+} from "@/lib/auth";
 import bcrypt from "bcryptjs";
 
 export async function POST(request: Request) {
@@ -12,6 +15,14 @@ export async function POST(request: Request) {
   }
 
   try {
+    const session = await getSession();
+    if (!session.username) {
+      return NextResponse.json(
+        { error: "Username admin tidak ditemukan." },
+        { status: 400 },
+      );
+    }
+    const username = session.username;
     const body = await request.json();
     const { currentPassword, newPassword } = body as {
       currentPassword?: string;
@@ -33,18 +44,19 @@ export async function POST(request: Request) {
       );
     }
 
-    // Read current admin config
-    const configPath = path.join(process.cwd(), "config", "admin.json");
-    const configContent = await readFile(configPath, "utf-8");
-    const adminConfig = JSON.parse(configContent) as {
-      username: string;
-      passwordHash: string;
-    };
+    // Read current admin user from the database
+    const adminUser = await getAdminUser(username);
+    if (!adminUser) {
+      return NextResponse.json(
+        { error: "Pengguna admin tidak ditemukan." },
+        { status: 400 },
+      );
+    }
 
     // Verify current password
     const isValid = await bcrypt.compare(
       currentPassword,
-      adminConfig.passwordHash,
+      adminUser.passwordHash,
     );
     if (!isValid) {
       return NextResponse.json(
@@ -53,16 +65,9 @@ export async function POST(request: Request) {
       );
     }
 
-    // Hash new password
+    // Hash new password and save it in the database
     const newHash = await bcrypt.hash(newPassword, 10);
-
-    // Save new password hash
-    const updatedConfig = { ...adminConfig, passwordHash: newHash };
-    await writeFile(
-      configPath,
-      JSON.stringify(updatedConfig, null, 2),
-      "utf-8",
-    );
+    await updateAdminPassword(username, newHash);
 
     return NextResponse.json(
       { message: "Password berhasil diubah." },

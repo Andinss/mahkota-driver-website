@@ -3,25 +3,18 @@
  *
  * Authenticates admin user with username and password.
  * - Rate limits login attempts (max 5 per IP per 15 minutes)
- * - Compares credentials against bcrypt hash in config/admin.json
+ * - Compares credentials against the bcrypt hash stored in the User table
  * - Sets encrypted session cookie on success
  */
 
 import { NextResponse } from "next/server";
 import bcrypt from "bcryptjs";
-import fs from "fs/promises";
-import path from "path";
-import { getSession } from "@/lib/auth";
+import { getAdminUser, getSession } from "@/lib/auth";
 import {
   checkRateLimit,
   recordFailedAttempt,
   resetRateLimit,
 } from "@/lib/rate-limit";
-
-interface AdminConfig {
-  username: string;
-  passwordHash: string;
-}
 
 export async function POST(request: Request): Promise<NextResponse> {
   // 1. Get IP from request headers
@@ -63,27 +56,12 @@ export async function POST(request: Request): Promise<NextResponse> {
     );
   }
 
-  // 4. Read admin config
-  let adminConfig: AdminConfig;
-  try {
-    const configPath = path.join(process.cwd(), "config", "admin.json");
-    const configData = await fs.readFile(configPath, "utf-8");
-    adminConfig = JSON.parse(configData);
-  } catch {
-    return NextResponse.json(
-      { error: "Konfigurasi server error." },
-      { status: 500 },
-    );
-  }
+  // 4. Read admin user from the database
+  const adminUser = await getAdminUser(username);
+  const passwordMatch =
+    !!adminUser && (await bcrypt.compare(password, adminUser.passwordHash));
 
-  // 5. Compare username and password
-  const usernameMatch = username === adminConfig.username;
-  const passwordMatch = await bcrypt.compare(
-    password,
-    adminConfig.passwordHash,
-  );
-
-  if (!usernameMatch || !passwordMatch) {
+  if (!passwordMatch) {
     // Record failed attempt for rate limiting
     recordFailedAttempt(ip);
     return NextResponse.json(

@@ -31,6 +31,7 @@ yarn-error.log*
 .pnpm-debug.log*
 
 # env files
+.env
 .env.local
 .env.development.local
 .env.test.local
@@ -46,3 +47,5 @@ next-env.d.ts
 # private data and config (server-only, not public assets)
 #/data/
 /config/
+node_modules/
+dist/

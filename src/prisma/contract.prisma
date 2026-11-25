@@ -1,0 +1,99 @@
+// use prisma-8
+
+// Data contract for content CRUD — migrated from JSON files to PostgreSQL.
+// Run `npx prisma contract emit` after editing.
+// Tables are one row per content category; arrays live in JSON columns.
+
+model Statistics {
+  id        Int       @id @default(autoincrement())
+  items     Json      @default(json`[]`)
+  createdAt DateTime  @default(now()) @onCreate(now())
+  updatedAt temporal.UpdatedAt
+}
+
+model Testimonials {
+  id        Int       @id @default(autoincrement())
+  items     Json      @default(json`[]`)
+  createdAt DateTime  @default(now()) @onCreate(now())
+  updatedAt temporal.UpdatedAt
+}
+
+model Services {
+  id         Int       @id @default(autoincrement())
+  services   Json      @default(json`[]`)
+  advantages Json      @default(json`[]`)
+  createdAt  DateTime  @default(now()) @onCreate(now())
+  updatedAt  temporal.UpdatedAt
+}
+
+model Registration {
+  id             Int       @id @default(autoincrement())
+  steps          Json      @default(json`[]`)
+  estimateMinutes Int      @default(10)
+  createdAt      DateTime  @default(now()) @onCreate(now())
+  updatedAt      temporal.UpdatedAt
+}
+
+model Contact {
+  id               Int       @id @default(autoincrement())
+  whatsappUrl      String
+  phone            String
+  address          String
+  instagram        String?
+  facebook         String?
+  heroDescription  String?
+  heroImageUrl     String?
+  appMockupUrl     String?
+  homeAboutText    String?
+  homeAboutPoints  Json?
+  aboutParagraphs  Json?
+  commitments      Json?
+  heroHeadlines    Json?
+  heroSubheadlines Json?
+  heroImageUrls    Json?
+  heroBadges       Json?
+  createdAt        DateTime  @default(now()) @onCreate(now())
+  updatedAt        temporal.UpdatedAt
+}
+
+// Armada (mobil): sebuah baris per kendaraan.
+model Vehicle {
+  id         String   @id
+  name       String
+  year       Int
+  capacity   Int
+  transmission String
+  price      Int?
+  joinFee    Int?
+  description String?
+  features   Json?
+  imageUrl   String?
+  isBestSeller Boolean @default(false)
+  createdAt  DateTime @default(now()) @onCreate(now())
+  updatedAt  temporal.UpdatedAt
+}
+
+// Akun admin CMS: satu baris, kredensial lewat bcrypt hash di passwordHash.
+model User {
+  id          Int       @id @default(autoincrement())
+  username    String    @unique
+  passwordHash String   @default("")
+  email       String?
+  createdAt   DateTime  @default(now()) @onCreate(now())
+  updatedAt   temporal.UpdatedAt
+}
+
+model Faq {
+  id        Int       @id @default(autoincrement())
+  items     Json      @default(json`[]`)
+  createdAt DateTime  @default(now()) @onCreate(now())
+  updatedAt temporal.UpdatedAt
+}
+
+model Legal {
+  id       Int       @id @default(autoincrement())
+  category String    @unique
+  updatedAt String
+  sections Json
+  createdAt DateTime @default(now()) @onCreate(now())
+}

@@ -7,13 +7,13 @@ import PlayStoreButton from '@/components/ui/PlayStoreButton';
 describe('StarRating', () => {
   it('renders 5 stars total', () => {
     const { container } = render(<StarRating rating={3} />);
-    const stars = container.querySelectorAll('svg');
+    const stars = container.querySelectorAll('span.ms');
     expect(stars).toHaveLength(5);
   });
 
   it('for rating=3: 3 filled stars (text-gold) and 2 empty stars (text-gray-600)', () => {
     const { container } = render(<StarRating rating={3} />);
-    const stars = container.querySelectorAll('svg');
+    const stars = container.querySelectorAll('span.ms');
     const filled = Array.from(stars).filter((s) => s.classList.contains('text-gold'));
     const empty = Array.from(stars).filter((s) => s.classList.contains('text-gray-600'));
     expect(filled).toHaveLength(3);
@@ -22,14 +22,14 @@ describe('StarRating', () => {
 
   it('for rating=5: all 5 filled', () => {
     const { container } = render(<StarRating rating={5} />);
-    const stars = container.querySelectorAll('svg');
+    const stars = container.querySelectorAll('span.ms');
     const filled = Array.from(stars).filter((s) => s.classList.contains('text-gold'));
     expect(filled).toHaveLength(5);
   });
 
   it('for rating=1: 1 filled, 4 empty', () => {
     const { container } = render(<StarRating rating={1} />);
-    const stars = container.querySelectorAll('svg');
+    const stars = container.querySelectorAll('span.ms');
     const filled = Array.from(stars).filter((s) => s.classList.contains('text-gold'));
     const empty = Array.from(stars).filter((s) => s.classList.contains('text-gray-600'));
     expect(filled).toHaveLength(1);

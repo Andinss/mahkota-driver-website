@@ -43,7 +43,6 @@ export const servicesSchema = z.object({
         name: z.string().min(1),
         description: z.string().max(150),
         iconAlt: z.string().min(1),
-        icon: z.string().optional(),
       }),
     )
     .min(3),
@@ -54,7 +53,6 @@ export const servicesSchema = z.object({
         title: z.string().min(1),
         description: z.string().max(120),
         iconAlt: z.string().optional(),
-        icon: z.string().optional(),
       }),
     )
     .min(3),
@@ -70,7 +68,6 @@ export const registrationSchema = z
           order: z.number().int(),
           title: z.string().min(1),
           description: z.string().min(1),
-          icon: z.string().optional(),
         }),
       )
       .min(3)
@@ -110,7 +107,6 @@ export const contactSchema = z.object({
       z.object({
         title: z.string(),
         description: z.string(),
-        icon: z.string(),
       }),
     )
     .optional(),
@@ -118,6 +114,8 @@ export const contactSchema = z.object({
   // Hero minimal 3 slide (judul wajib, sub-judul boleh kosong)
   heroHeadlines: z.array(z.string().min(1)).min(3).optional(),
   heroSubheadlines: z.array(z.string()).optional(),
+  heroImageUrls: z.array(z.string().max(2048)).optional(),
+  heroBadges: z.array(z.string().max(100)).optional(),
 });
 
 // Fleet schema: array of vehicles
@@ -182,18 +180,6 @@ const schemas: Record<string, z.ZodType> = {
   terms: termsSchema,
   privacy: privacySchema,
 };
-
-// Valid category names
-export type ContentCategory =
-  | "statistics"
-  | "testimonials"
-  | "services"
-  | "registration"
-  | "contact"
-  | "fleet"
-  | "faq"
-  | "terms"
-  | "privacy";
 
 // Validation result type
 export type ValidationResult<T = unknown> =

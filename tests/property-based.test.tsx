@@ -85,7 +85,7 @@ describe('Property 10: Rating bintang akurat', () => {
         fc.integer({ min: 1, max: 5 }),
         (rating) => {
           const { container } = render(<StarRating rating={rating} />);
-          const stars = container.querySelectorAll('svg');
+          const stars = container.querySelectorAll('span.ms');
 
           expect(stars).toHaveLength(5);
 

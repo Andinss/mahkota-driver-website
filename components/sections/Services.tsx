@@ -2,6 +2,7 @@ import Link from "next/link";
 import { HugeiconsIcon } from "@hugeicons/react";
 import { ArrowRight01Icon } from "@hugeicons/core-free-icons";
 import Icon from "@/components/ui/Icon";
+import { iconAt, SERVICE_ICONS } from "@/lib/content-icons";
 import type { ServicesData } from "@/types/content";
 
 export default function Services({ services }: { services: ServicesData }) {
@@ -17,11 +18,14 @@ export default function Services({ services }: { services: ServicesData }) {
           Pilih skema sewa yang paling pas dengan ritme kerja Anda.
         </p>
         <div className="g3" style={{ textAlign: "left" }}>
-          {items.map((item) => (
+          {items.map((item, index) => (
             <div key={item.id} className="card">
               {/* text-white dihapus, kembali normal */}
               <span className="ib">
-                <Icon name={item.icon ?? "today"} className="text-[30px]" />
+                <Icon
+                  icon={iconAt(SERVICE_ICONS, index)}
+                  className="text-[30px]"
+                />
               </span>
               <h3>{item.name}</h3>
               <p>{item.description}</p>

@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useCallback, type FormEvent } from "react";
+import type { IconSvgElement } from "@hugeicons/react";
 import {
   Add01Icon,
   Delete02Icon,
@@ -8,9 +9,9 @@ import {
   InformationCircleIcon,
 } from "@hugeicons/core-free-icons";
 import { ServicesData, Service, Advantage } from "@/types/content";
+import { iconAt, ADVANTAGE_ICONS, SERVICE_ICONS } from "@/lib/content-icons";
 import Toast, { ToastType } from "./Toast";
 import ConfirmDialog from "./ConfirmDialog";
-import HugeiconPicker from "./HugeiconPicker";
 import PageHeader from "./PageHeader";
 import Modal from "./Modal";
 import Ico from "./Ico";
@@ -26,14 +27,12 @@ interface ItemForm {
   name: string;
   description: string;
   iconAlt: string;
-  icon: string;
 }
 
 const emptyForm: ItemForm = {
   name: "",
   description: "",
   iconAlt: "",
-  icon: "",
 };
 
 type Kind = "service" | "advantage";
@@ -123,7 +122,6 @@ export default function ServicesTab({ data, onSave }: ServicesTabProps) {
       name: item.name,
       description: item.description,
       iconAlt: item.iconAlt,
-      icon: item.icon ?? "",
     });
     setFormError(null);
     setModal({ kind: "service", editingId: item.id });
@@ -134,7 +132,6 @@ export default function ServicesTab({ data, onSave }: ServicesTabProps) {
       name: item.title,
       description: item.description,
       iconAlt: item.iconAlt ?? "",
-      icon: item.icon ?? "",
     });
     setFormError(null);
     setModal({ kind: "advantage", editingId: item.id });
@@ -179,7 +176,6 @@ export default function ServicesTab({ data, onSave }: ServicesTabProps) {
     }
     const description = form.description.trim();
     const iconAlt = form.iconAlt.trim() || name;
-    const icon = form.icon.trim() || undefined;
 
     let success: boolean;
     if (kind === "service") {
@@ -190,7 +186,6 @@ export default function ServicesTab({ data, onSave }: ServicesTabProps) {
         name,
         description,
         iconAlt,
-        icon,
       };
       const updated = editingId
         ? services.map((s) => (s.id === editingId ? service : s))
@@ -204,7 +199,6 @@ export default function ServicesTab({ data, onSave }: ServicesTabProps) {
         title: name,
         description,
         iconAlt,
-        icon,
       };
       const updated = editingId
         ? advantages.map((a) => (a.id === editingId ? advantage : a))
@@ -217,10 +211,10 @@ export default function ServicesTab({ data, onSave }: ServicesTabProps) {
     }
   }
 
-  function renderIcon(icon?: string) {
+  function renderIcon(icon: IconSvgElement) {
     return (
       <div className="a-ib">
-        {icon ? <Icon name={icon} /> : <span aria-hidden="true">—</span>}
+        <Icon icon={icon} />
       </div>
     );
   }
@@ -307,9 +301,9 @@ export default function ServicesTab({ data, onSave }: ServicesTabProps) {
 
       {activeSubTab === "layanan" && (
         <div className="a-grid a-g3">
-          {services.map((s) => (
+          {services.map((s, index) => (
             <article key={s.id} className="a-card a-item a-svc">
-              {renderIcon(s.icon)}
+              {renderIcon(iconAt(SERVICE_ICONS, index))}
               <h3>{s.name}</h3>
               {s.description && <p>{s.description}</p>}
               {renderFoot(
@@ -326,9 +320,9 @@ export default function ServicesTab({ data, onSave }: ServicesTabProps) {
 
       {activeSubTab === "keunggulan" && (
         <div className="a-grid a-g2">
-          {advantages.map((a) => (
+          {advantages.map((a, index) => (
             <article key={a.id} className="a-card a-item a-svc a-row">
-              {renderIcon(a.icon)}
+              {renderIcon(iconAt(ADVANTAGE_ICONS, index))}
               <div className="a-body">
                 <h3>{a.title}</h3>
                 {a.description && <p>{a.description}</p>}
@@ -387,11 +381,6 @@ export default function ServicesTab({ data, onSave }: ServicesTabProps) {
               }
             />
           </div>
-          <HugeiconPicker
-            value={form.icon}
-            onChange={(key) => setForm({ ...form, icon: key })}
-            label="Ikon"
-          />
           <div className="a-field">
             <label htmlFor="s-alt">
               Teks alternatif ikon <span className="a-opt">Opsional</span>

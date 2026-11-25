@@ -1,6 +1,7 @@
 import { HugeiconsIcon } from "@hugeicons/react";
 import { ArrowRight01Icon } from "@hugeicons/core-free-icons";
 import Icon from "@/components/ui/Icon";
+import { ADVANTAGE_ICONS, iconAt } from "@/lib/content-icons";
 import type { ServicesData } from "@/types/content";
 
 export default function WhyUs({ services }: { services: ServicesData }) {
@@ -29,7 +30,7 @@ export default function WhyUs({ services }: { services: ServicesData }) {
           {advantages.map((item, index) => (
             <li key={item.id}>
               <span className="wi">
-                <Icon name={item.icon ?? "sell"} />
+                <Icon icon={iconAt(ADVANTAGE_ICONS, index)} />
               </span>
               <div>
                 <b>{item.title}</b>
