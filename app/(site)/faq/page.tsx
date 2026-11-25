@@ -2,7 +2,7 @@ import Link from "next/link";
 import { HugeiconsIcon } from "@hugeicons/react";
 import { ArrowLeft01Icon } from "@hugeicons/core-free-icons";
 import { readCategory } from "@/lib/content";
-import FaqList from "./FaqList";
+import FaqList from "./_components/FaqList";
 
 export default async function FaqPage() {
   const [faq, contact] = await Promise.all([

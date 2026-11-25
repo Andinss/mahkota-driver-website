@@ -41,11 +41,13 @@ export interface ContactData {
   homeAboutText?: string;
   homeAboutPoints?: string[];
   aboutParagraphs?: string[];
-  commitments?: { title: string; description: string; icon: string }[];
+  commitments?: { title: string; description: string }[];
 
   // --- TAMBAHAN UNTUK HERO DINAMIS ---
   heroHeadlines?: string[];
   heroSubheadlines?: string[];
+  heroImageUrls?: string[];
+  heroBadges?: string[];
 }
 
 // ============================================
@@ -87,8 +89,6 @@ export interface Service {
   name: string;
   description: string;
   iconAlt: string;
-  /** Hugeicons key (see ICON_MAP in components/ui/Icon.tsx). */
-  icon?: string;
 }
 
 export interface Advantage {
@@ -96,8 +96,6 @@ export interface Advantage {
   title: string;
   description: string;
   iconAlt?: string;
-  /** Hugeicons key (see ICON_MAP in components/ui/Icon.tsx). */
-  icon?: string;
 }
 
 export interface ServicesData {
@@ -113,8 +111,6 @@ export interface RegistrationStep {
   order: number;
   title: string;
   description: string;
-  /** Hugeicons key (see ICON_MAP). */
-  icon?: string;
 }
 
 export interface RegistrationData {

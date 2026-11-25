@@ -14,10 +14,11 @@ const ALLOWED_TYPES = [
 const MAX_FILE_SIZE = 5 * 1024 * 1024; // 5MB
 
 const UPLOAD_DIRS: Record<string, string> = {
+  armada: "public/images/armada",
+  hero: "public/images/hero",
+  fleet: "public/images/fleet",
   testimonials: "public/images/testimonials",
   services: "public/images/services",
-  fleet: "public/images/fleet",
-  general: "public/images",
 };
 
 export async function POST(request: Request) {

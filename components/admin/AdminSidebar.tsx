@@ -1,6 +1,8 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import Link from "next/link";
+import { usePathname } from "next/navigation";
 import type { IconSvgElement } from "@hugeicons/react";
 import {
   Analytics01Icon,
@@ -20,20 +22,10 @@ import {
   TaskDone01Icon,
   ToolsIcon,
 } from "@hugeicons/core-free-icons";
+import { isTabKey, tabHref, type TabKey } from "@/lib/admin-navigation";
 import Ico from "./Ico";
 
-export type TabKey =
-  | "hero"
-  | "statistics"
-  | "services"
-  | "fleet"
-  | "testimonials"
-  | "registration"
-  | "contact"
-  | "about"
-  | "faq"
-  | "terms"
-  | "privacy";
+export type { TabKey } from "@/lib/admin-navigation";
 
 interface TabDef {
   key: TabKey;
@@ -76,9 +68,17 @@ function groupOf(tab: TabKey) {
   return GROUPS.find((g) => g.tabs.some((t) => t.key === tab))?.label ?? null;
 }
 
+/** Scrollbar tipis senada tema dark, tanpa mengubah perilaku scroll. */
+const NAV_SCROLL =
+  "overflow-y-auto [scrollbar-width:thin] " +
+  "[scrollbar-color:rgba(255,255,255,0.25)_transparent] " +
+  "[&::-webkit-scrollbar]:w-1.5 " +
+  "[&::-webkit-scrollbar-track]:bg-transparent " +
+  "[&::-webkit-scrollbar-thumb]:rounded-full " +
+  "[&::-webkit-scrollbar-thumb]:bg-white/25 " +
+  "[&::-webkit-scrollbar-thumb:hover]:bg-white/40";
+
 interface SidebarProps {
-  activeTab: TabKey;
-  setActiveTab: (tab: TabKey) => void;
   onLogout: () => void;
   onOpenPassword: () => void;
   isLoggingOut: boolean;
@@ -90,8 +90,6 @@ interface SidebarProps {
 }
 
 export default function AdminSidebar({
-  activeTab,
-  setActiveTab,
   onLogout,
   onOpenPassword,
   isLoggingOut,
@@ -99,6 +97,11 @@ export default function AdminSidebar({
   open,
   onClose,
 }: SidebarProps) {
+  // Halaman aktif ditentukan dari URL, bukan state lokal.
+  const pathname = usePathname();
+  const segment = pathname.split("/").filter(Boolean).pop();
+  const activeTab: TabKey = isTabKey(segment) ? segment : "hero";
+
   // Header grup membuka/menutup grupnya sendiri. Grup lama baru tertutup
   // saat sebuah menu di grup lain dipilih (lihat onClick menu di bawah).
   const [openGroups, setOpenGroups] = useState<string[]>(() => {
@@ -144,7 +147,10 @@ export default function AdminSidebar({
           </div>
         </div>
 
-        <nav className="a-nav" aria-label="Tab navigasi admin">
+        <nav
+          className={`a-nav ${NAV_SCROLL}`}
+          aria-label="Tab navigasi admin"
+        >
           {GROUPS.map((group, gi) => {
             const isOpen = openGroups.includes(group.label);
             const panelId = `nav-group-${gi}`;
@@ -174,14 +180,13 @@ export default function AdminSidebar({
                       const active = activeTab === tab.key;
                       const count = counts?.[tab.key];
                       return (
-                        <button
+                        <Link
                           key={tab.key}
-                          type="button"
+                          href={tabHref(tab.key)}
                           className={`a-nav-item ${active ? "a-on" : ""}`.trim()}
                           aria-current={active ? "page" : undefined}
                           onClick={() => {
                             setOpenGroups([group.label]);
-                            setActiveTab(tab.key);
                             onClose();
                           }}
                         >
@@ -190,7 +195,7 @@ export default function AdminSidebar({
                           {count !== undefined && (
                             <span className="a-n">{count}</span>
                           )}
-                        </button>
+                        </Link>
                       );
                     })}
                   </div>

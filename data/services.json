@@ -4,22 +4,19 @@
       "id": "svc-daily",
       "name": "Sewa Harian",
       "description": "Rental kendaraan harian untuk fleksibilitas maksimal. Cocok bagi driver yang ingin mencoba tanpa komitmen jangka panjang.",
-      "iconAlt": "Ikon kalender harian",
-      "icon": "calendar_day"
+      "iconAlt": "Ikon kalender harian"
     },
     {
       "id": "svc-weekly",
       "name": "Sewa Mingguan",
       "description": "Paket mingguan dengan harga lebih hemat. Ideal untuk driver yang sudah rutin beroperasi setiap hari.",
-      "iconAlt": "Ikon kalender mingguan",
-      "icon": "calendar_month"
+      "iconAlt": "Ikon kalender mingguan"
     },
     {
       "id": "svc-monthly",
       "name": "Sewa Bulanan",
       "description": "Komitmen bulanan dengan tarif paling kompetitif. Pilihan terbaik untuk mitra driver jangka panjang.",
-      "iconAlt": "Ikon kalender bulanan",
-      "icon": "calendar_week"
+      "iconAlt": "Ikon kalender bulanan"
     }
   ],
   "advantages": [
@@ -27,29 +24,25 @@
       "id": "adv-1",
       "title": "Setoran Paling Ringan",
       "description": "Mulai dari Rp 200 ribuan per hari tanpa potongan. Hitungan transparan, sisa penghasilan sepenuhnya milik Anda.",
-      "iconAlt": "Setoran Ringan",
-      "icon": "wallet"
+      "iconAlt": "Setoran Ringan"
     },
     {
       "id": "adv-2",
       "title": "Akses Bandara & Argo Besar",
       "description": "Dukungan penuh untuk mengambil orderan bandara dan rute argo besar lainnya agar penghasilan maksimal.",
-      "iconAlt": "Akses Bandara",
-      "icon": "north_east"
+      "iconAlt": "Akses Bandara"
     },
     {
       "id": "adv-3",
       "title": "Proses Anti Ribet",
       "description": "Cukup KTP + SIM A + Deposit. Tanpa BI Checking, tanpa antre panjang. Unit langsung bisa dibawa.",
-      "iconAlt": "Proses Cepat",
-      "icon": "check_circle"
+      "iconAlt": "Proses Cepat"
     },
     {
       "id": "adv-4",
       "title": "Unit Siap Narik",
       "description": "Armada terawat, nyaman, dan wangi. Dijamin aman dan andal untuk menemani mobilitas harian Anda.",
-      "iconAlt": "Unit Siap",
-      "icon": "directions_car"
+      "iconAlt": "Unit Siap"
     }
   ]
 }

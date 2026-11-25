@@ -32,7 +32,7 @@ export default function AdminLoginPage() {
       });
 
       if (response.ok) {
-        router.push("/admin/dashboard");
+        router.push("/admin/dashboard/hero");
         return;
       }
 

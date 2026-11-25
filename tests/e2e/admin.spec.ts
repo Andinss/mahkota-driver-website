@@ -29,10 +29,9 @@ test.describe('Admin Panel', () => {
       await page.click('button[type="submit"]');
 
       // Wait for redirect to dashboard
-      await page.waitForURL('/admin/dashboard');
+      await page.waitForURL('/admin/dashboard/hero');
 
       // Verify dashboard content is visible
-      await expect(page.locator('h1')).toContainText('Mahkota Drive Admin');
       await expect(page.locator('nav[aria-label="Tab navigasi admin"]')).toBeVisible();
     });
 
@@ -64,7 +63,7 @@ test.describe('Admin Panel', () => {
       page,
     }) => {
       // Navigate directly to dashboard without logging in
-      await page.goto('/admin/dashboard');
+      await page.goto('/admin/dashboard/hero');
 
       // Verify redirect to login page
       await page.waitForURL('/admin');
@@ -102,10 +101,10 @@ test.describe('Admin Panel', () => {
       await page.fill('#username', 'admin');
       await page.fill('#password', 'admin123');
       await page.click('button[type="submit"]');
-      await page.waitForURL('/admin/dashboard');
+      await page.waitForURL('/admin/dashboard/hero');
 
       // Verify we are on the dashboard
-      await expect(page.locator('h1')).toContainText('Mahkota Drive Admin');
+      await expect(page.locator('nav[aria-label="Tab navigasi admin"]')).toBeVisible();
 
       // Click "Keluar" button
       await page.click('button:has-text("Keluar")');

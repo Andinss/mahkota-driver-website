@@ -1,4 +1,8 @@
 import Link from "next/link";
+import {
+  ArrowRight01Icon,
+  CheckmarkCircle02Icon,
+} from "@hugeicons/core-free-icons";
 import Icon from "@/components/ui/Icon";
 import type { ContactData, StatisticsData } from "@/types/content";
 
@@ -33,13 +37,13 @@ export default function About({
             <ul className="ck">
               {points.map((point, i) => (
                 <li key={i}>
-                  <Icon name="check_circle" />
+                  <Icon icon={CheckmarkCircle02Icon} />
                   {point}
                 </li>
               ))}
             </ul>
             <Link className="btn bd" href="/about">
-              Lihat Selengkapnya <Icon name="arrow_forward" />
+              Lihat Selengkapnya <Icon icon={ArrowRight01Icon} />
             </Link>
           </div>
         </div>

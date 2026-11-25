@@ -5,7 +5,6 @@ import { File01Icon, SparklesIcon } from "@hugeicons/core-free-icons";
 import { ContactData } from "@/types/content";
 import Toast, { ToastType } from "./Toast";
 import PhotoUpload from "./PhotoUpload";
-import HugeiconPicker from "./HugeiconPicker";
 import PageHeader from "./PageHeader";
 import SectionHead from "./SectionHead";
 import SaveBar from "./SaveBar";
@@ -42,7 +41,7 @@ export default function AboutPageTab({ data, onSave }: AboutPageTabProps) {
 
   function updateCommitment(
     index: number,
-    field: "title" | "description" | "icon",
+    field: "title" | "description",
     value: string,
   ) {
     setCommitments((prev) =>
@@ -121,7 +120,7 @@ export default function AboutPageTab({ data, onSave }: AboutPageTabProps) {
           <SectionHead
             icon={SparklesIcon}
             title="Komitmen kami"
-            description="Janji utama beserta ikonnya."
+            description="Janji utama yang tampil di halaman Tentang."
           />
           {commitments.length === 0 ? (
             <p className="a-hint">Belum ada komitmen.</p>
@@ -153,11 +152,6 @@ export default function AboutPageTab({ data, onSave }: AboutPageTabProps) {
                       }
                     />
                   </div>
-                  <HugeiconPicker
-                    value={item.icon ?? ""}
-                    onChange={(key) => updateCommitment(idx, "icon", key)}
-                    label="Ikon"
-                  />
                 </div>
               ))}
             </div>

@@ -11,6 +11,7 @@ import {
   CustomerSupportIcon,
   Money03Icon,
 } from "@hugeicons/core-free-icons";
+import Link from "next/link";
 import type { FleetData, ContactData } from "@/types/content"; // Tambah ContactData
 
 export default function Hero({
@@ -29,7 +30,7 @@ export default function Hero({
           {
             id: "1",
             name: "Avanza",
-            transmission: "matic" as const,
+            transmission: "lsitrik" as const,
             imageUrl: "/images/hero-bg.webp",
             capacity: 7,
             year: 2023,
@@ -64,16 +65,22 @@ export default function Hero({
     "Isi formulir, tanda tangan digital, lalu ambil kunci.",
   ];
 
+  // Gambar dan badge hero dari admin (per slide).
+  const heroImgs = contact?.heroImageUrls ?? [];
+  const heroBadges = contact?.heroBadges ?? [];
+
   // Memecah string berdasarkan enter (\n) agar sesuai layout 3 baris
   const slides = rawHeadlines.map((headline, idx) => ({
     t: headline.split("\n").slice(0, 3), // Maksimal 3 baris
     s: rawSubheadlines[idx] || "",
+    img: heroImgs[idx] || "",
+    badge: heroBadges[idx] || "",
   }));
 
   // Jumlah slide mengikuti data dari admin (minimal 3), bukan angka tetap.
   const count = Math.max(slides.length, 1);
-  // Panggung mobil hanya ada 3; slide berikutnya memakai mobil secara bergiliran.
-  const activeStage = activeSlide % vehicles.length;
+  // Gambar pangung diambil hanya dari upload hero.
+  const stageImages = slides.map((s) => s.img);
 
   useEffect(() => {
     const timer = setInterval(
@@ -110,15 +117,15 @@ export default function Hero({
               </h1>
               <p className="sub">{slide.s}</p>
               <div className="cta">
-                <a className="btn bd" href="/#kontak">
+                <Link className="btn bd" href="/#kontak">
                   Daftar Sekarang{" "}
                   <span className="ms">
                     <HugeiconsIcon icon={ArrowRight01Icon} size="1em" />
                   </span>
-                </a>
-                <a className="btn bo" href="/#armada">
+                </Link>
+                <Link className="btn bo" href="/#armada">
                   Lihat Armada
-                </a>
+                </Link>
               </div>
             </div>
           ))}
@@ -126,10 +133,13 @@ export default function Hero({
 
         {/* ... (Sisa kode stgs, trio, ctl SAMA PERSIS seperti sebelumnya) ... */}
         <div className="stgs">
-          {vehicles.map((car, idx) => (
+          {/* Jumlah gambar mengikuti jumlah slide hero, bukan jumlah armada. */}
+          {slides.map((slide, idx) => {
+            const car = vehicles[idx % vehicles.length];
+            return (
             <div
-              key={car.id}
-              className={`stg ${activeStage === idx ? "on" : ""}`}
+              key={idx}
+              className={`stg ${activeSlide === idx ? "on" : ""}`}
             >
               <span className="yc" />
               <svg
@@ -147,11 +157,11 @@ export default function Hero({
                 <rect x="216" y="84" width="30" height="76" />
                 <rect x="252" y="64" width="22" height="96" />
               </svg>
-              {car.imageUrl && (
+              {stageImages[idx] && (
                 <div className="relative w-full h-full absolute inset-0">
                   <Image
-                    src={car.imageUrl}
-                    alt={car.name}
+                    src={stageImages[idx]}
+                    alt={`Gambar hero ${idx + 1}`}
                     fill
                     className="carimg" // Class CSS lama tetap dipakai
                   />
@@ -163,11 +173,12 @@ export default function Hero({
                 </span>
                 <div>
                   <small>Tipe mobil</small>
-                  <b className="capitalize">{car.transmission}</b>
+                  <b className="capitalize">{slide.badge || car.transmission}</b>
                 </div>
               </div>
             </div>
-          ))}
+            );
+          })}
         </div>
         <div className="trio">
           <div>

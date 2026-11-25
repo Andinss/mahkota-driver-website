@@ -1,188 +1,169 @@
 // tests/content.test.ts
-// Unit tests for content read/write functions
+// Unit tests for content read/write functions (PostgreSQL via Prisma)
 
-import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
-import { readCategory, writeCategory, readAllContent } from '@/lib/content';
-import fs from 'fs/promises';
-import path from 'path';
+import { describe, it, expect, vi, beforeEach } from 'vitest';
+import { readCategory, writeCategory, readAllContent, writeVehicles } from '@/lib/content';
+import { db } from '@/src/prisma/db';
 
-// Mock fs/promises to avoid actual file system operations during tests
-vi.mock('fs/promises');
+vi.mock('@/src/prisma/db', () => ({
+  db: { orm: { public: {} } },
+}));
 
-const dataDir = path.join(process.cwd(), 'data');
+type MockTable = {
+  all: ReturnType<typeof vi.fn>;
+  create: ReturnType<typeof vi.fn>;
+  update: ReturnType<typeof vi.fn>;
+  deleteAll: ReturnType<typeof vi.fn>;
+};
+const publicAny = db.orm.public as unknown as Record<string, MockTable>;
+
+function mockTable(name: string, implementation: Partial<MockTable> = {}) {
+  publicAny[name] = {
+    all: vi.fn(),
+    create: vi.fn(),
+    update: vi.fn(),
+    deleteAll: vi.fn(),
+    ...implementation,
+  } as MockTable;
+}
+
+const validStatistics = {
+  items: [
+    { id: 'stat-1', label: 'Driver', value: 500, suffix: '+' },
+    { id: 'stat-2', label: 'Armada', value: 350, suffix: '+' },
+    { id: 'stat-3', label: 'Kepuasan', value: 4.8, suffix: '/5', decimals: 1 },
+  ],
+};
+
+const validContact = {
+  whatsappUrl: 'https://wa.me/6281234567890',
+  phone: '+62 812-3456-7890',
+  address: 'Jl. Raya Mahkota No. 123',
+  socialMedia: { instagram: null, facebook: null },
+};
+
+beforeEach(() => {
+  for (const key of Object.keys(publicAny)) delete publicAny[key];
+});
 
 describe('readCategory', () => {
-  beforeEach(() => {
-    vi.resetAllMocks();
-  });
-
-  it('should read statistics.json correctly', async () => {
-    const mockData = {
-      items: [
-        { id: 'stat-1', label: 'Driver', value: 500, suffix: '+' },
-        { id: 'stat-2', label: 'Armada', value: 350, suffix: '+' },
-        { id: 'stat-3', label: 'Kepuasan', value: 4.8, suffix: '/5', decimals: 1 },
-      ],
-    };
-    vi.mocked(fs.readFile).mockResolvedValue(JSON.stringify(mockData));
+  it('should read statistics from the Statistics table', async () => {
+    mockTable('Statistics', { all: vi.fn().mockResolvedValue([{ id: 1, items: validStatistics }]) });
 
     const result = await readCategory('statistics');
-    expect(result).toEqual(mockData);
-    expect(fs.readFile).toHaveBeenCalledWith(
-      path.join(dataDir, 'statistics.json'),
-      'utf-8'
-    );
+    expect(result).toEqual(validStatistics);
+    expect(publicAny.Statistics.all).toHaveBeenCalled();
   });
 
-  it('should read contact.json correctly', async () => {
-    const mockData = {
-      whatsappUrl: 'https://wa.me/6281234567890',
-      phone: '+62 812-3456-7890',
-      address: 'Jl. Raya Mahkota No. 123',
-      socialMedia: { instagram: null, facebook: null },
-    };
-    vi.mocked(fs.readFile).mockResolvedValue(JSON.stringify(mockData));
+  it('should read contact data from the Contact table', async () => {
+    mockTable('Contact', {
+      all: vi.fn().mockResolvedValue([
+        { id: 1, ...validContact, instagram: 'https://instagram.com/x', facebook: null },
+      ]),
+    });
 
     const result = await readCategory('contact');
-    expect(result).toEqual(mockData);
-    expect(fs.readFile).toHaveBeenCalledWith(
-      path.join(dataDir, 'contact.json'),
-      'utf-8'
-    );
+    expect(result.whatsappUrl).toBe(validContact.whatsappUrl);
+    expect(result.socialMedia.instagram).toBe('https://instagram.com/x');
+    expect(result.socialMedia.facebook).toBe('');
   });
 
   it('should throw error for invalid category', async () => {
-    await expect(
-      readCategory('invalid' as never)
-    ).rejects.toThrow('Invalid category');
+    await expect(readCategory('invalid' as never)).rejects.toThrow('Invalid category');
   });
 
-  it('should throw error when file not found', async () => {
-    const err = new Error('ENOENT') as NodeJS.ErrnoException;
-    err.code = 'ENOENT';
-    vi.mocked(fs.readFile).mockRejectedValue(err);
-
-    await expect(readCategory('statistics')).rejects.toThrow(
-      'Data file not found'
-    );
+  it('should throw error when data not found', async () => {
+    mockTable('Statistics', { all: vi.fn().mockResolvedValue([]) });
+    await expect(readCategory('statistics')).rejects.toThrow('Data not found');
   });
 });
 
 describe('writeCategory', () => {
-  beforeEach(() => {
-    vi.resetAllMocks();
+  it('should create valid data via create on empty table', async () => {
+    mockTable('Contact', { all: vi.fn().mockResolvedValue([]) });
+    const createSpy = vi.spyOn(publicAny.Contact, 'create');
+
+    const result = await writeCategory('contact', validContact);
+    expect(result.success).toBe(true);
+    expect(createSpy).toHaveBeenCalledWith(
+      expect.objectContaining({
+        whatsappUrl: validContact.whatsappUrl,
+        phone: validContact.phone,
+        address: validContact.address,
+        instagram: null,
+        facebook: null,
+      })
+    );
   });
 
-  it('should write valid data successfully', async () => {
-    vi.mocked(fs.writeFile).mockResolvedValue(undefined);
+  it('should update when a row exists', async () => {
+    mockTable('Statistics', { all: vi.fn().mockResolvedValue([{ id: 7, items: validStatistics }]) });
+    const updateSpy = vi.spyOn(publicAny.Statistics, 'update');
 
-    const validData = {
-      whatsappUrl: 'https://wa.me/6281234567890',
-      phone: '+62 812-3456-7890',
-      address: 'Jl. Raya Mahkota No. 123',
-      socialMedia: { instagram: null, facebook: null },
-    };
-
-    const result = await writeCategory('contact', validData);
+    const result = await writeCategory('statistics', validStatistics);
     expect(result.success).toBe(true);
-    expect(result.data).toEqual(validData);
-    expect(fs.writeFile).toHaveBeenCalledWith(
-      path.join(dataDir, 'contact.json'),
-      JSON.stringify(validData, null, 2),
-      'utf-8'
-    );
+    expect(updateSpy).toHaveBeenCalledWith(expect.objectContaining({ id: 7 }));
   });
 
   it('should reject invalid data with validation error', async () => {
-    const invalidData = {
-      whatsappUrl: 'https://wa.me/6281234567890',
-      phone: '', // empty phone should fail
-      address: 'Jl. Raya Mahkota No. 123',
-      socialMedia: { instagram: null, facebook: null },
-    };
+    mockTable('Contact');
+    const createSpy = vi.spyOn(publicAny.Contact, 'create');
 
-    await expect(writeCategory('contact', invalidData)).rejects.toThrow(
-      'Validation failed'
-    );
-    expect(fs.writeFile).not.toHaveBeenCalled();
+    await expect(
+      writeCategory('contact', { ...validContact, phone: '' })
+    ).rejects.toThrow('Validation failed');
+    expect(createSpy).not.toHaveBeenCalled();
   });
 
   it('should reject invalid category', async () => {
-    await expect(
-      writeCategory('invalid' as never, {})
-    ).rejects.toThrow('Invalid category');
+    await expect(writeCategory('invalid' as never, {})).rejects.toThrow('Invalid category');
+  });
+
+  it('should add a vehicle to the Fleet table via writeVehicles', async () => {
+    const store: Record<string, unknown>[] = [];
+    mockTable('Vehicle', {
+      all: vi.fn().mockResolvedValue(store),
+      create: vi.fn().mockImplementation((v: Record<string, unknown>) => {
+        store.push(v);
+      }),
+      deleteAll: vi.fn().mockImplementation(() => {
+        store.length = 0;
+      }),
+    });
+    const vehicles: Record<string, unknown>[] = [{ id: 'fleet-1', name: 'Toyota Avanza', year: 2027, capacity: 7, transmission: 'manual' }];
+    await writeVehicles(vehicles);
+
+    expect(store).toHaveLength(1);
+    expect(store[0]).toMatchObject({ id: 'fleet-1', name: 'Toyota Avanza' });
+
+    await writeVehicles([{ ...vehicles[0], name: 'Toyota Hilux', transmission: 'matic' }]);
+    const updated = await readCategory('fleet');
+    expect(updated.vehicles[0]?.name).toBe('Toyota Hilux');
   });
 });
 
 describe('readAllContent', () => {
-  beforeEach(() => {
-    vi.resetAllMocks();
-  });
-
-  it('should return all 5 categories', async () => {
-    const mockStats = {
-      items: [
-        { id: 'stat-1', label: 'Driver', value: 500, suffix: '+' },
-        { id: 'stat-2', label: 'Armada', value: 350, suffix: '+' },
-        { id: 'stat-3', label: 'Kepuasan', value: 4.8, suffix: '/5' },
-      ],
-    };
-    const mockTestimonials = {
-      items: [
-        { id: 't-1', name: 'Budi', photoUrl: null, quote: 'Bagus!', rating: 5 },
-        { id: 't-2', name: 'Ahmad', photoUrl: null, quote: 'Ok.', rating: 4 },
-        { id: 't-3', name: 'Siti', photoUrl: null, quote: 'Nice.', rating: 5 },
-      ],
-    };
-    const mockServices = {
-      services: [
-        { id: 'svc-1', name: 'Harian', description: 'Sewa harian.', iconUrl: '/i.svg', iconAlt: 'Ikon' },
-        { id: 'svc-2', name: 'Mingguan', description: 'Sewa mingguan.', iconUrl: '/i.svg', iconAlt: 'Ikon' },
-        { id: 'svc-3', name: 'Bulanan', description: 'Sewa bulanan.', iconUrl: '/i.svg', iconAlt: 'Ikon' },
-      ],
-      advantages: [
-        { id: 'adv-1', title: 'Perawatan', description: 'Gratis.' },
-        { id: 'adv-2', title: 'Support', description: '24 jam.' },
-        { id: 'adv-3', title: 'DP', description: 'Ringan.' },
-      ],
-    };
-    const mockRegistration = {
-      steps: [
-        { id: 's-1', order: 1, title: 'Isi', description: 'Data.', iconUrl: '/i.svg' },
-        { id: 's-2', order: 2, title: 'Verif', description: 'Dok.', iconUrl: '/i.svg' },
-        { id: 's-3', order: 3, title: 'TTD', description: 'Kontrak.', iconUrl: '/i.svg' },
-      ],
-      estimateMinutes: 10,
-    };
-    const mockContact = {
-      whatsappUrl: 'https://wa.me/6281234567890',
-      phone: '+62 812-3456-7890',
-      address: 'Jl. Raya Mahkota No. 123',
-      socialMedia: { instagram: null, facebook: null },
-    };
-
-    // readCategory calls fs.readFile for each category
-    vi.mocked(fs.readFile).mockImplementation(async (filePath) => {
-      const p = filePath.toString();
-      if (p.includes('statistics.json')) return JSON.stringify(mockStats);
-      if (p.includes('testimonials.json')) return JSON.stringify(mockTestimonials);
-      if (p.includes('services.json')) return JSON.stringify(mockServices);
-      if (p.includes('registration.json')) return JSON.stringify(mockRegistration);
-      if (p.includes('contact.json')) return JSON.stringify(mockContact);
-      throw new Error('Unknown file');
+  it('should return all 9 categories', async () => {
+    mockTable('Statistics', { all: vi.fn().mockResolvedValue([{ id: 1, items: validStatistics }]) });
+    mockTable('Testimonials', { all: vi.fn().mockResolvedValue([{ id: 2, items: { items: [] } }]) });
+    mockTable('Services', { all: vi.fn().mockResolvedValue([{ id: 3, services: [], advantages: [] }]) });
+    mockTable('Registration', { all: vi.fn().mockResolvedValue([{ id: 4, steps: [], estimateMinutes: 10 }]) });
+    mockTable('Contact', { all: vi.fn().mockResolvedValue([{ id: 5, ...validContact }]) });
+    mockTable('Vehicle', { all: vi.fn().mockResolvedValue([{ id: 6, name: 'Toyota Avanza' }]) });
+    mockTable('Faq', { all: vi.fn().mockResolvedValue([{ id: 7, items: { items: [] } }]) });
+    mockTable('Legal', {
+      all: vi.fn().mockResolvedValue([
+        { category: 'terms', updatedAt: '2024-01-01', sections: [] },
+        { category: 'privacy', updatedAt: '2024-01-01', sections: [] },
+      ]),
     });
 
     const result = await readAllContent();
 
-    expect(result).toHaveProperty('statistics');
-    expect(result).toHaveProperty('testimonials');
-    expect(result).toHaveProperty('services');
-    expect(result).toHaveProperty('registration');
-    expect(result).toHaveProperty('contact');
-    expect(result.statistics).toEqual(mockStats);
-    expect(result.testimonials).toEqual(mockTestimonials);
-    expect(result.services).toEqual(mockServices);
-    expect(result.registration).toEqual(mockRegistration);
-    expect(result.contact).toEqual(mockContact);
+    expect(Object.keys(result).sort()).toEqual(
+      ['statistics', 'testimonials', 'services', 'registration', 'contact', 'fleet', 'faq', 'terms', 'privacy'].sort()
+    );
+    expect(result.statistics.items).toHaveLength(3);
+    expect(result.fleet.vehicles[0].name).toBe('Toyota Avanza');
   });
 });

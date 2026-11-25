@@ -16,7 +16,19 @@ bun dev
 
 Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+You can start editing the landing page by modifying `app/(site)/page.tsx`. The page auto-updates as you edit the file.
+
+## Admin panel
+
+The admin panel lives at `/admin`. Before the first login, create the credentials file:
+
+```bash
+ADMIN_USERNAME=admin ADMIN_PASSWORD=admin123 npm run setup:admin
+```
+
+Without env vars, the script asks for the username and password interactively. It stores a bcrypt hash in `config/admin.json` (intentionally gitignored). Log in at `/admin`, then change the password via the **Ubah password** menu.
+
+For production, also set `SESSION_SECRET` in `.env.local`.
 
 This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
 

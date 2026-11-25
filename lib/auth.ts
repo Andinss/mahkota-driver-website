@@ -4,6 +4,7 @@ import {
   type IronSession,
 } from "iron-session";
 import { cookies } from "next/headers";
+import { db } from "@/src/prisma/db";
 
 /**
  * Session data interface for admin authentication.
@@ -51,4 +52,41 @@ export async function getSession(): Promise<IronSession<SessionData>> {
 export async function isAuthenticated(): Promise<boolean> {
   const session = await getSession();
   return session.isLoggedIn === true;
+}
+
+interface AdminUser {
+  id: number;
+  username: string;
+  passwordHash: string;
+}
+
+interface AdminUserTable {
+  all: () => Promise<AdminUser[]>;
+  update: (data: { id: number; passwordHash: string }) => Promise<unknown>;
+}
+
+function userTable(): AdminUserTable {
+  return (db.orm.public as unknown as { User: AdminUserTable }).User;
+}
+
+/**
+ * Look up an admin user in the database by username.
+ */
+export async function getAdminUser(username: string): Promise<AdminUser | null> {
+  const user = await userTable().all();
+  return user?.find((u) => u.username === username) ?? null;
+}
+
+/**
+ * Update the password hash of an admin user in the database.
+ */
+export async function updateAdminPassword(
+  username: string,
+  passwordHash: string,
+): Promise<void> {
+  const user = await getAdminUser(username);
+  if (!user) {
+    throw new Error(`Admin user "${username}" not found in the database.`);
+  }
+  await userTable().update({ id: user.id, passwordHash });
 }

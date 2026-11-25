@@ -14,6 +14,7 @@ import PageHeader from "./PageHeader";
 import SectionHead from "./SectionHead";
 import SaveBar from "./SaveBar";
 import Ico from "./Ico";
+import PhotoUpload from "./PhotoUpload";
 
 interface HeroTabProps {
   /** Hero disimpan di data `contact` (heroHeadlines + heroSubheadlines). */
@@ -21,28 +22,34 @@ interface HeroTabProps {
   onSave: (data: ContactData) => Promise<void>;
 }
 
-/** Satu slide = satu judul + satu sub-judul (di data berupa dua array paralel). */
+/** Satu slide = satu judul + satu sub-judul + gambar slide (array paralel). */
 interface Slide {
   id: number;
   headline: string;
   sub: string;
+  imageUrl: string;
+  badge: string;
 }
 
 function toSlides(data: ContactData): Slide[] {
   const heads = data.heroHeadlines ?? [];
   const subs = data.heroSubheadlines ?? [];
-  const count = Math.max(heads.length, subs.length);
+  const imgs = data.heroImageUrls ?? [];
+  const badges = data.heroBadges ?? [];
+  const count = Math.max(heads.length, subs.length, imgs.length, badges.length);
   return Array.from({ length: count }, (_, i) => ({
     id: i,
     headline: heads[i] ?? "",
     sub: subs[i] ?? "",
+    imageUrl: imgs[i] ?? "",
+    badge: badges[i] ?? "",
   }));
 }
 
 const MIN_SLIDES = 3;
 
 const snap = (slides: Slide[]) =>
-  JSON.stringify(slides.map(({ headline, sub }) => ({ headline, sub })));
+  JSON.stringify(slides.map(({ headline, sub, imageUrl, badge }) => ({ headline, sub, imageUrl, badge })));
 
 export default function HeroTab({ data, onSave }: HeroTabProps) {
   const [slides, setSlides] = useState<Slide[]>(() => toSlides(data));
@@ -58,7 +65,11 @@ export default function HeroTab({ data, onSave }: HeroTabProps) {
   const dirty = snap(slides) !== baseline;
   const atMin = slides.length <= MIN_SLIDES;
 
-  function updateSlide(id: number, field: "headline" | "sub", value: string) {
+  function updateSlide(
+    id: number,
+    field: "headline" | "sub" | "badge",
+    value: string,
+  ) {
     setSlides((prev) =>
       prev.map((s) => (s.id === id ? { ...s, [field]: value } : s)),
     );
@@ -71,6 +82,8 @@ export default function HeroTab({ data, onSave }: HeroTabProps) {
         id: prev.reduce((max, s) => Math.max(max, s.id), -1) + 1,
         headline: "",
         sub: "",
+        imageUrl: "",
+        badge: "",
       },
     ]);
   }
@@ -109,12 +122,19 @@ export default function HeroTab({ data, onSave }: HeroTabProps) {
 
     setSaving(true);
     try {
+      const withValues = filled.map((s) => ({
+        ...s,
+        imageUrl: s.imageUrl.trim(),
+        badge: s.badge.trim(),
+      }));
       await onSave({
         ...data,
-        heroHeadlines: filled.map((s) => s.headline.trim()),
-        heroSubheadlines: filled.map((s) => s.sub.trim()),
+        heroHeadlines: withValues.map((s) => s.headline.trim()),
+        heroSubheadlines: withValues.map((s) => s.sub.trim()),
+        heroImageUrls: withValues.map((s) => s.imageUrl),
+        heroBadges: withValues.map((s) => s.badge),
       });
-      const cleaned = filled.map((s) => ({
+      const cleaned = withValues.map((s) => ({
         ...s,
         headline: s.headline.trim(),
         sub: s.sub.trim(),
@@ -157,7 +177,7 @@ export default function HeroTab({ data, onSave }: HeroTabProps) {
         <SectionHead
           icon={Megaphone01Icon}
           title="Teks hero beranda"
-          description="Tiap slide punya judul dan sub-judul sendiri. Tekan Enter di judul untuk memisah baris."
+          description="Tiap slide punya judul, sub-judul, dan gambar sendiri. Tekan Enter di judul untuk memisah baris."
         />
         <p className="a-rule" style={{ marginBottom: 16 }}>
           <Ico icon={InformationCircleIcon} />
@@ -186,8 +206,8 @@ export default function HeroTab({ data, onSave }: HeroTabProps) {
                 </button>
               </div>
               <div className="a-slide-b">
-                <div>
-                  <div className="a-field">
+                <div className="a-row2">
+                  <div className="a-field a-field-sm">
                     <label htmlFor={`hl-${s.id}`}>Judul</label>
                     <textarea
                       id={`hl-${s.id}`}
@@ -200,7 +220,7 @@ export default function HeroTab({ data, onSave }: HeroTabProps) {
                       placeholder="Tulis judul, Enter untuk baris baru"
                     />
                   </div>
-                  <div className="a-field">
+                  <div className="a-field a-field-sm">
                     <label htmlFor={`sh-${s.id}`}>Sub-judul</label>
                     <textarea
                       id={`sh-${s.id}`}
@@ -209,6 +229,33 @@ export default function HeroTab({ data, onSave }: HeroTabProps) {
                       value={s.sub}
                       onChange={(e) => updateSlide(s.id, "sub", e.target.value)}
                       placeholder="Satu atau dua kalimat pendukung"
+                    />
+                  </div>
+                </div>
+                <PhotoUpload
+                  category="hero"
+                  value={s.imageUrl}
+                  onChange={(url) =>
+                    setSlides((prev) =>
+                      prev.map((x) => (x.id === s.id ? { ...x, imageUrl: url } : x)),
+                    )
+                  }
+                  label="Gambar slide"
+                  hint="Kosongkan jika slide ini tanpa gambar."
+                />
+                <div className="a-row2">
+                  <div className="a-field a-field-sm">
+                    <label htmlFor={`badge-${s.id}`}>Badge</label>
+                    <input
+                      id={`badge-${s.id}`}
+                      className="a-input"
+                      type="text"
+                      maxLength={100}
+                      placeholder="Sebagai contoh: Matic, Manual"
+                      value={s.badge}
+                      onChange={(e) =>
+                        updateSlide(s.id, "badge", e.target.value)
+                      }
                     />
                   </div>
                 </div>
