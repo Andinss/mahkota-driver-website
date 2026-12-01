@@ -44,8 +44,7 @@ yarn-error.log*
 *.tsbuildinfo
 next-env.d.ts
 
-# private data and config (server-only, not public assets)
-#/data/
-/config/
+# uploaded files (served via /uploads route)
+/uploads/
 node_modules/
 dist/
