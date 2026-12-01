@@ -1,3 +1,5 @@
+export const dynamic = "force-dynamic";
+
 import { readAllContent } from "@/lib/content";
 import AboutHero from "@/components/about/AboutHero";
 import AboutBody from "@/components/about/AboutBody";

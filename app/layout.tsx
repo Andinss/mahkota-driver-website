@@ -11,6 +11,7 @@ const inter = Inter({
 });
 
 export const metadata: Metadata = {
+   metadataBase: new URL("https://mahkotadrive.com"), 
   title: {
     default: "Mahkota Drive | Rental Armada untuk Driver Online",
     template: "%s | Mahkota Drive",
