@@ -14,11 +14,11 @@ const ALLOWED_TYPES = [
 const MAX_FILE_SIZE = 5 * 1024 * 1024; // 5MB
 
 const UPLOAD_DIRS: Record<string, string> = {
-  armada: "public/images/armada",
-  hero: "public/images/hero",
-  fleet: "public/images/fleet",
-  testimonials: "public/images/testimonials",
-  services: "public/images/services",
+  armada: "uploads/armada",
+  hero: "uploads/hero",
+  fleet: "uploads/fleet",
+  testimonials: "uploads/testimonials",
+  services: "uploads/services",
 };
 
 export async function POST(request: Request) {
@@ -87,10 +87,8 @@ export async function POST(request: Request) {
     const buffer = Buffer.from(await file.arrayBuffer());
     await writeFile(filePath, buffer);
 
-    // Return the public URL path
-    const urlPrefix =
-      category === "general" ? "/images" : `/images/${category}`;
-    const publicUrl = `${urlPrefix}/${safeName}`;
+    // Return the public URL path (served via app/uploads/[...path]/route.ts)
+    const publicUrl = `/uploads/${category}/${safeName}`;
 
     return NextResponse.json({ url: publicUrl }, { status: 200 });
   } catch (error) {
