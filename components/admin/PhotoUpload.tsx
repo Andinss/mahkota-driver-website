@@ -27,6 +27,7 @@ export default function PhotoUpload({
 }: PhotoUploadProps) {
   const [uploading, setUploading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [brokenSrc, setBrokenSrc] = useState<string | null>(null);
   const inputRef = useRef<HTMLInputElement>(null);
 
   async function handleUpload(e: React.ChangeEvent<HTMLInputElement>) {
@@ -61,6 +62,8 @@ export default function PhotoUpload({
     }
   }
 
+  const isBroken = !!value && brokenSrc === value;
+
   return (
     <div className="a-field">
       <span className="a-lbl">
@@ -73,8 +76,12 @@ export default function PhotoUpload({
         disabled={uploading}
       >
         <span className={`a-thumb ${contain ? "a-contain" : ""}`.trim()}>
-          {value ? (
-            <img src={value} alt="Pratinjau foto" />
+          {value && !isBroken ? (
+            <img
+              src={value}
+              alt="Pratinjau foto"
+              onError={() => setBrokenSrc(value)}
+            />
           ) : (
             <Ico icon={Image01Icon} />
           )}
@@ -87,7 +94,10 @@ export default function PhotoUpload({
             className="a-s"
             style={error ? { color: "var(--bad)" } : undefined}
           >
-            {error ?? "JPG, PNG, atau WebP."}
+            {error ??
+              (isBroken
+                ? "Gambar tidak ditemukan, unggah ulang."
+                : "JPG, PNG, atau WebP.")}
           </span>
         </span>
       </button>
