@@ -36,7 +36,14 @@ export type ContentCategory = (typeof VALID_CATEGORIES)[number];
 /** Map category name to its Prisma model */
 type CategoryModelMap = Record<
   ContentCategory,
-  "Statistics" | "Testimonials" | "Services" | "Registration" | "Contact" | "Legal" | "Vehicle" | "Faq"
+  | "Statistics"
+  | "Testimonials"
+  | "Services"
+  | "Registration"
+  | "Contact"
+  | "Legal"
+  | "Vehicle"
+  | "Faq"
 >;
 
 type CategoryDataMap = {
@@ -176,7 +183,7 @@ export async function readCategory<T extends ContentCategory>(
 
   if (category === "terms" || category === "privacy") {
     // Legal is stored in one row per category.
-    const all = await ormTables().Legal.all() as unknown as Array<{
+    const all = (await ormTables().Legal.all()) as unknown as Array<{
       category: string;
       updatedAt: string;
       sections: unknown;
@@ -215,6 +222,7 @@ export async function readCategory<T extends ContentCategory>(
       "heroSubheadlines",
       "heroImageUrls",
       "heroBadges",
+      "heroSettings",
     ]) {
       // Optional columns may be null — keep them absent (Zod expects string | undefined).
       if (row[key] !== undefined && row[key] !== null) contact[key] = row[key];
@@ -279,7 +287,10 @@ export async function writeCategory<T extends ContentCategory>(
     return { success: true, data: validated as unknown as CategoryDataMap[T] };
   }
 
-  await upsertSingleton(categoryModel[category], buildRowForCategory(category, validated));
+  await upsertSingleton(
+    categoryModel[category],
+    buildRowForCategory(category, validated),
+  );
 
   return { success: true, data: validated as unknown as CategoryDataMap[T] };
 }
@@ -316,6 +327,7 @@ function buildRowForCategory(
       heroSubheadlines: contact.heroSubheadlines ?? undefined,
       heroImageUrls: contact.heroImageUrls ?? undefined,
       heroBadges: contact.heroBadges ?? undefined,
+      heroSettings: contact.heroSettings ?? undefined,
     };
   }
   if (category === "statistics") return data;
@@ -338,18 +350,27 @@ function buildRowForCategory(
  * @throws Error if any category data is missing
  */
 export async function readAllContent(): Promise<AllContent> {
-  const [statistics, testimonials, services, registration, contact, fleet, faq, terms, privacy] =
-    await Promise.all([
-      readCategory("statistics"),
-      readCategory("testimonials"),
-      readCategory("services"),
-      readCategory("registration"),
-      readCategory("contact"),
-      readCategory("fleet"),
-      readCategory("faq"),
-      readCategory("terms"),
-      readCategory("privacy"),
-    ]);
+  const [
+    statistics,
+    testimonials,
+    services,
+    registration,
+    contact,
+    fleet,
+    faq,
+    terms,
+    privacy,
+  ] = await Promise.all([
+    readCategory("statistics"),
+    readCategory("testimonials"),
+    readCategory("services"),
+    readCategory("registration"),
+    readCategory("contact"),
+    readCategory("fleet"),
+    readCategory("faq"),
+    readCategory("terms"),
+    readCategory("privacy"),
+  ]);
 
   return {
     statistics,

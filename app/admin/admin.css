@@ -643,102 +643,97 @@ textarea.a-input {
   grid-template-columns: var(--side) minmax(0, 1fr);
 }
 .a-side {
-  background: var(--navy);
+  background:
+    radial-gradient(
+      120% 55% at 0% 0%,
+      rgba(169, 130, 46, 0.26),
+      transparent 62%
+    ),
+    #151515;
   color: #fff;
   display: flex;
   flex-direction: column;
-  border-right: 1px solid rgba(169, 130, 46, 0.4);
+  border-right: 1px solid rgba(201, 163, 84, 0.18);
   min-height: 0;
+  padding: 22px 0 14px;
 }
 .a-brand {
+  position: relative;
   display: flex;
   align-items: center;
-  gap: 10px;
-  padding: 24px 22px 16px;
+  gap: 12px;
+  margin-bottom: 6px;
+  padding: 2px 22px 18px;
+}
+.a-brand::after {
+  content: "";
+  position: absolute;
+  left: 22px;
+  right: 22px;
+  bottom: 0;
+  height: 1px;
+  background: linear-gradient(
+    90deg,
+    rgba(201, 163, 84, 0.4),
+    rgba(255, 255, 255, 0.04)
+  );
 }
 .a-brand img {
-  width: 36px;
-  height: 36px;
+  width: 38px;
+  height: 38px;
   object-fit: contain;
   flex-shrink: 0;
 }
 .a-brand b {
-  display: block;
-  font-size: 1.35rem;
+  font-size: 1.2rem;
   font-weight: 800;
-  letter-spacing: -0.04em;
+  letter-spacing: -0.035em;
   line-height: 1;
+  white-space: nowrap;
   color: #fff;
 }
 .a-brand b span {
-  color: var(--y);
-}
-/* Subjudul merek: sama dengan "RENTAL ARMADA" di navbar website. */
-.a-brand .a-ey {
-  display: block;
-  margin-top: 4px;
-  padding: 0;
-  border-radius: 0;
-  background: none;
-  color: #a9b4c6;
-  font-size: 0.58rem;
-  font-weight: 500;
-  letter-spacing: 0.3em;
+  color: #c9a354;
 }
 .a-nav {
   flex: 1;
-  padding: 6px 14px;
+  padding: 0 14px 8px;
   display: flex;
   flex-direction: column;
   gap: 4px;
 }
 .a-nav-group + .a-nav-group {
-  margin-top: 6px;
+  margin-top: 4px;
 }
 .a-nav-toggle {
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: 8px;
   width: 100%;
-  min-height: 52px;
-  padding: 0 14px 0 8px;
+  padding: 12px 12px 8px;
   border: 0;
-  border-radius: 16px;
+  border-radius: 10px;
   background: none;
-  color: #f4f1e8;
+  color: #8f8a7c;
+  font-size: 0.6875rem;
   font-weight: 700;
-  font-size: 0.95rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
   text-align: left;
   cursor: pointer;
-  transition: background 0.2s;
+  transition: color 0.2s;
 }
-.a-nav-toggle:hover {
-  background: rgba(255, 255, 255, 0.06);
-}
-.a-nav-toggle .a-gi {
-  width: 36px;
-  height: 36px;
-  border-radius: 12px;
-  background: rgba(255, 255, 255, 0.08);
+.a-nav-toggle:hover,
+.a-nav-toggle.a-has-active {
   color: #d9d5c9;
-  display: grid;
-  place-items: center;
-  font-size: 19px;
-  flex-shrink: 0;
-  transition:
-    background 0.2s,
-    color 0.2s;
 }
-.a-nav-toggle.a-has-active .a-gi {
-  background: var(--y);
-  color: var(--ink);
-}
-.a-nav-toggle .a-gl {
-  flex: 1;
+.a-nav-toggle .a-gc {
+  letter-spacing: 0;
+  color: #8a8578;
 }
 .a-nav-toggle .a-chev {
-  font-size: 16px;
-  color: #8f8a7c;
+  margin-left: auto;
+  font-size: 15px;
   transition: transform 0.25s;
 }
 .a-nav-toggle[aria-expanded="false"] .a-chev {
@@ -752,15 +747,15 @@ textarea.a-input {
 .a-nav-panel.a-open {
   grid-template-rows: 1fr;
 }
+/* Melebar sampai tepi sidebar supaya penanda aktif (di kiri item) tidak terpotong. */
 .a-nav-inner {
   min-height: 0;
   overflow: hidden;
   display: flex;
   flex-direction: column;
   gap: 2px;
-  margin-left: 25px;
-  padding: 2px 0 6px 12px;
-  border-left: 1px solid rgba(255, 255, 255, 0.1);
+  margin: 0 -14px;
+  padding: 0 14px 6px;
   visibility: hidden;
   transition: visibility 0s 0.25s;
 }
@@ -774,29 +769,21 @@ textarea.a-input {
     transition: none;
   }
 }
-.a-nav-inner .a-nav-item {
-  min-height: 42px;
-  border-radius: 12px;
-  font-size: 0.9rem;
-  padding: 0 10px 0 12px;
-}
-.a-nav-inner .a-nav-item .a-i {
-  font-size: 18px;
-}
 .a-nav-item {
+  position: relative;
   display: flex;
   align-items: center;
   gap: 12px;
   width: 100%;
-  min-height: 46px;
+  min-height: 42px;
   white-space: nowrap;
-  padding: 0 12px 0 14px;
+  padding: 0 12px;
   border: 0;
-  border-radius: 99px;
+  border-radius: 12px;
   background: none;
-  color: #d9d5c9;
-  font-weight: 600;
-  font-size: 0.92rem;
+  color: #c9c4b6;
+  font-weight: 500;
+  font-size: 0.875rem;
   text-align: left;
   cursor: pointer;
   transition:
@@ -804,44 +791,81 @@ textarea.a-input {
     color 0.2s;
 }
 .a-nav-item .a-i {
-  font-size: 20px;
+  font-size: 19px;
+  color: #8f8a7c;
+  transition: color 0.2s;
 }
 .a-nav-item:hover {
-  background: rgba(255, 255, 255, 0.07);
+  background: rgba(255, 255, 255, 0.06);
   color: #fff;
 }
+.a-nav-item:hover .a-i {
+  color: #d9d5c9;
+}
 .a-nav-item.a-on {
-  background: var(--y);
-  color: var(--ink);
+  color: #fff;
+  font-weight: 600;
+  background: linear-gradient(
+    90deg,
+    rgba(201, 163, 84, 0.24),
+    rgba(201, 163, 84, 0.06)
+  );
+  box-shadow: inset 0 0 0 1px rgba(201, 163, 84, 0.24);
+}
+.a-nav-item.a-on .a-i {
+  color: #d8b462;
+}
+.a-nav-item.a-on::before {
+  content: "";
+  position: absolute;
+  left: -14px;
+  top: 9px;
+  bottom: 9px;
+  width: 4px;
+  border-radius: 0 4px 4px 0;
+  background: #d8b462;
+  box-shadow: 0 0 14px rgba(216, 180, 98, 0.85);
 }
 .a-nav-item .a-n {
   margin-left: auto;
-  font-size: 0.74rem;
-  font-weight: 700;
-  min-width: 24px;
-  text-align: center;
-  padding: 1px 8px;
+  min-width: 22px;
+  height: 20px;
+  padding: 0 7px;
+  box-sizing: border-box;
   border-radius: 99px;
-  background: rgba(255, 255, 255, 0.1);
+  display: grid;
+  place-items: center;
+  font-size: 0.6875rem;
+  font-weight: 700;
+  line-height: 1;
+  background: rgba(255, 255, 255, 0.09);
   color: #d9d5c9;
 }
 .a-nav-item.a-on .a-n {
-  background: rgba(28, 28, 31, 0.16);
+  background: #d8b462;
   color: var(--ink);
 }
-.a-nav-item.a-out {
+.a-nav-item[disabled] {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+.a-nav-item.a-out,
+.a-nav-item.a-out .a-i {
   color: #f1a199;
 }
 .a-nav-item.a-out:hover {
   background: rgba(241, 161, 153, 0.12);
   color: #ffc2bb;
 }
+.a-nav-item.a-out:hover .a-i {
+  color: #ffc2bb;
+}
 .a-side-foot {
-  padding: 14px;
-  border-top: 1px solid rgba(255, 255, 255, 0.1);
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
+  margin: 10px 14px 0;
+  padding: 6px;
+  border-radius: 18px;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.08);
 }
 
 .a-main {
@@ -897,6 +921,62 @@ textarea.a-input {
   place-items: center;
   font-size: 0.95rem;
   flex-shrink: 0;
+}
+/* Profil di topbar: avatar membuka menu kecil (Ubah password). */
+.a-topbar {
+  position: relative;
+  z-index: 40;
+}
+.a-profile {
+  position: relative;
+}
+.a-profile-btn {
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+  transition: box-shadow 0.2s;
+}
+.a-profile-btn:hover,
+.a-profile-btn[aria-expanded="true"] {
+  box-shadow: 0 0 0 4px var(--ysoft);
+}
+.a-profile-menu {
+  position: absolute;
+  top: calc(100% + 10px);
+  right: 0;
+  z-index: 70;
+  min-width: 210px;
+  padding: 6px;
+  background: var(--surf);
+  border: 1px solid var(--ln);
+  border-radius: 16px;
+  box-shadow: 0 18px 40px -16px rgba(28, 28, 31, 0.28);
+  transform-origin: top right;
+  animation: a-pop 0.18s ease-out;
+}
+.a-profile-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 44px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 12px;
+  background: none;
+  color: var(--ink);
+  font-weight: 600;
+  font-size: 0.92rem;
+  text-align: left;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+.a-profile-item:hover {
+  background: var(--ysoft);
+}
+.a-profile-item .a-i {
+  font-size: 19px;
+  color: var(--yt);
 }
 .a-scroll {
   flex: 1;

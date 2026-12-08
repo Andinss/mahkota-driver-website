@@ -5,6 +5,7 @@ import {
   useContext,
   useState,
   useEffect,
+  useRef,
   type ReactNode,
 } from "react";
 import { useRouter, usePathname } from "next/navigation";
@@ -12,6 +13,7 @@ import {
   AlertCircleIcon,
   ArrowRight01Icon,
   CheckmarkCircle02Icon,
+  KeyIcon,
   LinkSquare02Icon,
   Menu01Icon,
 } from "@hugeicons/core-free-icons";
@@ -42,7 +44,9 @@ function DashboardProvider({
   children: ReactNode;
 }) {
   return (
-    <DashboardContext.Provider value={value}>{children}</DashboardContext.Provider>
+    <DashboardContext.Provider value={value}>
+      {children}
+    </DashboardContext.Provider>
   );
 }
 
@@ -77,6 +81,8 @@ export default function DashboardShell({ children }: { children: ReactNode }) {
   const [error, setError] = useState<string | null>(null);
   const [loggingOut, setLoggingOut] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
+  const [profileOpen, setProfileOpen] = useState(false);
+  const profileRef = useRef<HTMLDivElement>(null);
 
   const [showPasswordModal, setShowPasswordModal] = useState(false);
   const [passwordForm, setPasswordForm] = useState(emptyPasswordForm);
@@ -98,6 +104,28 @@ export default function DashboardShell({ children }: { children: ReactNode }) {
     }
     fetchContent();
   }, []);
+
+  // Menu profil: tutup saat klik di luar atau tekan Escape.
+  useEffect(() => {
+    if (!profileOpen) return;
+    function handlePointerDown(e: MouseEvent) {
+      if (
+        profileRef.current &&
+        !profileRef.current.contains(e.target as Node)
+      ) {
+        setProfileOpen(false);
+      }
+    }
+    function handleKeyDown(e: KeyboardEvent) {
+      if (e.key === "Escape") setProfileOpen(false);
+    }
+    document.addEventListener("mousedown", handlePointerDown);
+    document.addEventListener("keydown", handleKeyDown);
+    return () => {
+      document.removeEventListener("mousedown", handlePointerDown);
+      document.removeEventListener("keydown", handleKeyDown);
+    };
+  }, [profileOpen]);
 
   async function handleLogout() {
     setLoggingOut(true);
@@ -131,6 +159,7 @@ export default function DashboardShell({ children }: { children: ReactNode }) {
     setPasswordSuccess(false);
     setShowPasswordModal(true);
     setMenuOpen(false);
+    setProfileOpen(false);
   }
 
   async function handleChangePassword(e: React.FormEvent) {
@@ -223,7 +252,6 @@ export default function DashboardShell({ children }: { children: ReactNode }) {
       <div className="a-app">
         <AdminSidebar
           onLogout={handleLogout}
-          onOpenPassword={openPasswordModal}
           isLoggingOut={loggingOut}
           counts={counts}
           open={menuOpen}
@@ -258,12 +286,36 @@ export default function DashboardShell({ children }: { children: ReactNode }) {
                 <Ico icon={LinkSquare02Icon} />
                 <span>Lihat website</span>
               </a>
-              <div
-                className="a-avatar"
-                title="Administrator"
-                aria-label="Akun administrator"
-              >
-                A
+              <div className="a-profile" ref={profileRef}>
+                <button
+                  type="button"
+                  className="a-avatar a-profile-btn"
+                  title="Administrator"
+                  aria-label="Profil administrator"
+                  aria-haspopup="menu"
+                  aria-expanded={profileOpen}
+                  aria-controls="admin-profile-menu"
+                  onClick={() => setProfileOpen((v) => !v)}
+                >
+                  A
+                </button>
+                {profileOpen && (
+                  <div
+                    id="admin-profile-menu"
+                    className="a-profile-menu"
+                    role="menu"
+                  >
+                    <button
+                      type="button"
+                      role="menuitem"
+                      className="a-profile-item"
+                      onClick={openPasswordModal}
+                    >
+                      <Ico icon={KeyIcon} />
+                      Ubah password
+                    </button>
+                  </div>
+                )}
               </div>
             </div>
           </div>

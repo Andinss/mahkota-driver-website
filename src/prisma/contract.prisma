@@ -1,3 +1,4 @@
+
 // use prisma-8
 
 // Data contract for content CRUD — migrated from JSON files to PostgreSQL.
@@ -27,11 +28,11 @@ model Services {
 }
 
 model Registration {
-  id             Int       @id @default(autoincrement())
-  steps          Json      @default(json`[]`)
-  estimateMinutes Int      @default(10)
-  createdAt      DateTime  @default(now()) @onCreate(now())
-  updatedAt      temporal.UpdatedAt
+  id              Int       @id @default(autoincrement())
+  steps           Json      @default(json`[]`)
+  estimateMinutes Int       @default(10)
+  createdAt       DateTime  @default(now()) @onCreate(now())
+  updatedAt       temporal.UpdatedAt
 }
 
 model Contact {
@@ -52,35 +53,39 @@ model Contact {
   heroSubheadlines Json?
   heroImageUrls    Json?
   heroBadges       Json?
+
+  // Pengaturan tombol CTA dan tiga benefit pada Hero.
+  heroSettings     Json?
+
   createdAt        DateTime  @default(now()) @onCreate(now())
   updatedAt        temporal.UpdatedAt
 }
 
 // Armada (mobil): sebuah baris per kendaraan.
 model Vehicle {
-  id         String   @id
-  name       String
-  year       Int
-  capacity   Int
+  id           String   @id
+  name         String
+  year         Int
+  capacity     Int
   transmission String
-  price      Int?
-  joinFee    Int?
-  description String?
-  features   Json?
-  imageUrl   String?
-  isBestSeller Boolean @default(false)
-  createdAt  DateTime @default(now()) @onCreate(now())
-  updatedAt  temporal.UpdatedAt
+  price        Int?
+  joinFee      Int?
+  description  String?
+  features     Json?
+  imageUrl     String?
+  isBestSeller Boolean  @default(false)
+  createdAt    DateTime @default(now()) @onCreate(now())
+  updatedAt    temporal.UpdatedAt
 }
 
 // Akun admin CMS: satu baris, kredensial lewat bcrypt hash di passwordHash.
 model User {
-  id          Int       @id @default(autoincrement())
-  username    String    @unique
-  passwordHash String   @default("")
-  email       String?
-  createdAt   DateTime  @default(now()) @onCreate(now())
-  updatedAt   temporal.UpdatedAt
+  id           Int       @id @default(autoincrement())
+  username     String    @unique
+  passwordHash String    @default("")
+  email        String?
+  createdAt    DateTime  @default(now()) @onCreate(now())
+  updatedAt    temporal.UpdatedAt
 }
 
 model Faq {
@@ -91,9 +96,9 @@ model Faq {
 }
 
 model Legal {
-  id       Int       @id @default(autoincrement())
-  category String    @unique
+  id        Int      @id @default(autoincrement())
+  category  String   @unique
   updatedAt String
-  sections Json
+  sections  Json
   createdAt DateTime @default(now()) @onCreate(now())
 }

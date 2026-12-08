@@ -126,103 +126,210 @@ h2 {
   border-radius: 10px;
 }
 
-/* Header & Nav */
+/* Header & Nav — pil melayang */
 header {
   position: sticky;
   top: 0;
   z-index: 50;
-  background: var(--navy);
-  backdrop-filter: blur(14px);
-  border-bottom: 1px solid var(--y);
+  display: flex;
+  align-items: center;
+  height: 76px;
+  padding: 0 16px;
+  pointer-events: none; /* hanya pil yang menerima klik */
 }
-/* Update .nb untuk Full Width */
 .nb {
+  pointer-events: auto;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  height: 76px;
   gap: 16px;
   width: 100%;
+  max-width: 1296px;
+  height: 60px;
+  margin: 0 auto;
+  padding: 0 10px 0 16px;
+  border-radius: 999px;
+  background: rgba(24, 24, 24, 0.88);
+  -webkit-backdrop-filter: blur(18px) saturate(1.4);
+  backdrop-filter: blur(18px) saturate(1.4);
+  border: 1px solid rgba(201, 163, 84, 0.32);
+  box-shadow:
+    0 24px 48px -24px rgba(0, 0, 0, 0.55),
+    inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  transition:
+    height 0.25s ease,
+    max-width 0.25s ease,
+    background 0.25s ease,
+    box-shadow 0.25s ease;
 }
+/* Setelah scroll: lebih ringkas dan lebih solid */
+header.is-scrolled .nb {
+  height: 56px;
+  max-width: 1236px;
+  background: rgba(20, 20, 20, 0.94);
+  box-shadow:
+    0 20px 40px -18px rgba(0, 0, 0, 0.6),
+    inset 0 1px 0 rgba(255, 255, 255, 0.06);
+}
+@media (prefers-reduced-motion: reduce) {
+  .nb {
+    transition: none;
+  }
+}
+
+/* Logo */
 .lg {
   display: flex;
   align-items: center;
   gap: 10px;
+  min-width: 0;
+  flex-shrink: 0;
   text-decoration: none;
+}
+.lg-img {
+  width: 38px;
+  height: 38px;
+  object-fit: contain;
   flex-shrink: 0;
 }
 .lg b {
-  display: block;
-  font-size: 1.35rem;
+  font-size: 1.15rem;
   font-weight: 800;
-  letter-spacing: -0.04em;
+  letter-spacing: -0.035em;
   line-height: 1;
+  white-space: nowrap;
   color: #ffffff;
 }
 .lg b i {
   font-style: normal;
-  color: var(--y);
-}
-.lg small {
-  display: block;
-  font-size: 0.58rem;
-  letter-spacing: 0.3em;
-  color: #a9b4c6;
-  margin-top: 3px;
+  color: #c9a354;
 }
 
-/* Update Nav & Ul untuk memenuhi ruang tengah */
+/* Menu tengah (wadah pil + penanda aktif) */
 header nav {
   flex: 1;
   display: flex;
   justify-content: center;
+  min-width: 0;
 }
 header nav ul {
   display: flex;
-  gap: 34px;
-  list-style: none;
+  align-items: center;
+  gap: 2px;
   margin: 0;
-  padding: 0;
+  padding: 4px;
+  list-style: none;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.07);
 }
-nav ul a {
+header nav ul a {
   position: relative;
-  display: block;
-  padding: 8px 0;
-  text-decoration: none;
-  font-size: 0.88rem;
+  display: flex;
+  align-items: center;
+  height: 38px;
+  padding: 0 14px;
+  border-radius: 999px;
+  font-size: 0.875rem;
   font-weight: 500;
-  color: #a9b4c6;
-  transition: color 0.2s;
+  line-height: 1;
+  text-decoration: none;
   white-space: nowrap;
+  color: #b8b2a3;
+  transition:
+    color 0.2s,
+    background 0.2s;
 }
-nav ul a::after {
-  content: "";
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  height: 2px;
-  background: var(--y);
-  transform: scaleX(0);
-  transition: transform 0.25s;
-}
-nav ul a:hover,
-nav ul a.on {
+header nav ul a:hover {
   color: #ffffff;
 }
-nav ul a.on::after,
-nav ul a:hover::after {
-  transform: scaleX(1);
+header nav ul a.on {
+  color: #ffffff;
+  background: linear-gradient(
+    180deg,
+    rgba(201, 163, 84, 0.24),
+    rgba(201, 163, 84, 0.1)
+  );
+  box-shadow: inset 0 0 0 1px rgba(201, 163, 84, 0.32);
 }
+header nav ul a.on::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: 4px;
+  width: 4px;
+  height: 4px;
+  margin-left: -2px;
+  border-radius: 50%;
+  background: #d8b462;
+  box-shadow: 0 0 8px rgba(216, 180, 98, 0.9);
+}
+@media (max-width: 1280px) {
+  header nav ul a {
+    padding: 0 11px;
+    font-size: 0.84rem;
+  }
+  .nb-cta {
+    padding-left: 16px;
+    gap: 10px;
+  }
+}
+
+/* Tombol Daftar Sekarang */
+.nb-cta {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  height: 44px;
+  padding: 0 5px 0 20px;
+  border-radius: 999px;
+  background: linear-gradient(135deg, #d8b462, #a9822e);
+  color: #1c1c1f;
+  font-size: 0.875rem;
+  font-weight: 600;
+  line-height: 1;
+  text-decoration: none;
+  white-space: nowrap;
+  box-shadow:
+    0 10px 24px -10px rgba(169, 130, 46, 0.85),
+    inset 0 1px 0 rgba(255, 255, 255, 0.35);
+  transition: filter 0.2s;
+}
+.nb-cta:hover {
+  filter: brightness(1.07);
+}
+.nb-cta .ar {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: #1c1c1f;
+  color: #d8b462;
+  font-size: 16px;
+  transition: transform 0.2s;
+}
+.nb-cta:hover .ar {
+  transform: translateX(2px);
+}
+
+/* Tombol menu (hanya tampil di mobile) */
 .hm {
   display: none;
   width: 44px;
   height: 44px;
-  border: 0;
-  background: none;
-  color: #ffffff;
+  border: 1px solid rgba(201, 163, 84, 0.45);
+  border-radius: 50%;
+  background: rgba(201, 163, 84, 0.12);
+  color: #d8b462;
   cursor: pointer;
   place-items: center;
+}
+.hm[aria-expanded="true"] {
+  border-color: transparent;
+  background: linear-gradient(135deg, #d8b462, #a9822e);
+  color: #1c1c1f;
 }
 
 /* Buttons */
@@ -277,9 +384,6 @@ nav ul a:hover::after {
 .by:hover {
   background: #c9a354;
   box-shadow: 0 8px 20px -8px rgba(169, 130, 46, 0.5);
-}
-header .btn.by {
-  color: #ffffff !important;
 }
 .sm {
   min-height: 44px;
@@ -403,17 +507,33 @@ h1 .ln span {
   grid-area: f;
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: clamp(10px, 2vw, 24px);
-  padding-top: 6px;
+  gap: clamp(16px, 2vw, 28px);
+  padding-top: 12px;
 }
-.trio div {
+
+.trio > div {
+  min-width: 0;
   display: flex;
   flex-direction: column;
   align-items: flex-start;
   gap: 8px;
-  font-size: 0.8rem;
-  font-weight: 700;
-  line-height: 1.3;
+  padding: 14px 12px;
+  border: 1px solid var(--ln);
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.65);
+}
+.trio b {
+  font-size: 0.88rem;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+.trio small {
+  display: block;
+  font-size: 0.78rem;
+  font-weight: 500;
+  line-height: 1.5;
+  color: var(--mu);
+  overflow-wrap: anywhere;
 }
 .trio .ms {
   font-size: 30px;
@@ -1152,33 +1272,48 @@ footer {
 .mm {
   display: none;
 }
-@media (max-width: 900px) {
-  /* `header nav` punya specificity lebih tinggi dari `nav`, jadi harus
-     ditulis lengkap — kalau tidak, menu desktop tetap tampil dan
-     mendorong halaman melebar (scroll horizontal). */
-  header nav,
-  nav {
+/* Menu hamburger aktif di bawah 1180px karena 9 menu + tombol tidak muat. */
+@media (max-width: 1180px) {
+  header nav {
     display: none;
   }
   .hm {
     display: grid;
   }
-  .nb > .btn {
+  .nb > .nb-cta {
     display: none;
   }
-  .nb {
+  .nb,
+  header.is-scrolled .nb {
+    height: 56px;
     min-width: 0;
-  }
-  .lg {
-    min-width: 0;
+    max-width: none;
+    padding: 0 8px 0 12px;
   }
   .mm {
     position: fixed;
-    inset: 76px 0 0;
-    background: var(--navy);
+    top: 76px;
+    right: 12px;
+    bottom: 12px;
+    left: 12px;
     z-index: 49;
-    padding: 12px 18px 32px;
-    display: block;
+    box-sizing: border-box;
+    counter-reset: mm;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 8px 22px 22px;
+    border-radius: 30px;
+    background:
+      radial-gradient(
+        90% 40% at 100% 0%,
+        rgba(201, 163, 84, 0.2),
+        transparent 70%
+      ),
+      rgba(20, 20, 20, 0.98);
+    border: 1px solid rgba(201, 163, 84, 0.24);
+    box-shadow: 0 30px 60px -30px rgba(0, 0, 0, 0.7);
     transform: translateY(-8px);
     opacity: 0;
     visibility: hidden;
@@ -1191,21 +1326,61 @@ footer {
     visibility: visible;
     transform: none;
   }
-  .mm a:not(.btn) {
+  .mm-links {
     display: flex;
-    justify-content: space-between;
+    flex-direction: column;
+  }
+  .mm a:not(.nb-cta) {
+    display: flex;
     align-items: center;
-    padding: 20px 0;
-    border-bottom: 1px solid rgba(255, 255, 255, 0.12);
-    color: #fff;
+    gap: 16px;
+    min-height: 58px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    color: #ffffff;
     text-decoration: none;
     font-size: 1.05rem;
     font-weight: 600;
+    letter-spacing: -0.01em;
+    transition: color 0.2s;
   }
-  .mm .btn {
+  .mm a:not(.nb-cta)::before {
+    counter-increment: mm;
+    content: counter(mm, decimal-leading-zero);
+    width: 22px;
+    font-size: 0.75rem;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    color: #c9a354;
+  }
+  .mm a:not(.nb-cta) .ms {
+    display: grid;
+    place-items: center;
+    width: 32px;
+    height: 32px;
+    margin-left: auto;
+    border-radius: 50%;
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    color: #b8b2a3;
+    font-size: 15px;
+  }
+  .mm a.on {
+    color: #d8b462;
+  }
+  .mm a.on .ms {
+    background: #d8b462;
+    border-color: #d8b462;
+    color: #1c1c1f;
+  }
+  .mm .nb-cta {
+    justify-content: center;
     width: 100%;
-    margin-top: 24px;
+    height: 56px;
+    padding: 0 20px;
+    font-size: 0.95rem;
+    font-weight: 700;
   }
+}
+@media (max-width: 900px) {
   .hg {
     grid-template-columns: 1fr;
     grid-template-areas: "t" "s" "c" "f";
@@ -1328,9 +1503,10 @@ footer {
     top: 4%;
     transform: translateX(-50%);
   }
-  .trio div {
+  .trio > div {
     align-items: center;
     text-align: center;
+    padding: 12px 8px;
   }
   .trio .ms {
     margin-inline: auto;
@@ -1469,13 +1645,30 @@ footer {
     font-size: 20px;
   }
   .trio {
+    grid-template-columns: 1fr;
     gap: 10px;
   }
-  .trio div {
-    font-size: 0.72rem;
+
+  .trio > div {
+    display: grid;
+    grid-template-columns: 36px minmax(0, 1fr);
+    align-items: center;
+    column-gap: 12px;
+    padding: 12px 14px;
+    text-align: left;
   }
+
   .trio .ms {
-    font-size: 22px;
+    grid-row: 1 / span 2;
+    font-size: 24px;
+  }
+
+  .trio b {
+    font-size: 0.85rem;
+  }
+
+  .trio small {
+    font-size: 0.76rem;
   }
 }
 
