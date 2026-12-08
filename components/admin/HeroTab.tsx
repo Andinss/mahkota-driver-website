@@ -67,12 +67,34 @@ function toSlides(data: ContactData): Slide[] {
   const imgs = data.heroImageUrls ?? [];
   const badges = data.heroBadges ?? [];
 
-  const count = Math.max(heads.length, subs.length, imgs.length, badges.length);
+  // Jika database belum memiliki slide, tampilkan nilai bawaan yang sama
+  // dengan landing page agar konten yang terlihat bisa langsung diedit admin.
+  const fallbackHeads = [
+    "Narik Online\nTanpa Beli\nMobil.",
+    "Servis Gratis,\nSiap Jalan\nSetiap Hari.",
+    "Daftar Cepat,\nMulai Narik\nHari Ini.",
+  ];
+  const fallbackSubs = [
+    "Sewa armada harian, mingguan, atau bulanan. Langsung siap jalan.",
+    "Perawatan dan bantuan darurat kami yang urus, Anda fokus narik.",
+    "Isi formulir, tanda tangan digital, lalu ambil kunci.",
+  ];
+
+  const hasSavedSlides =
+    heads.length > 0 || subs.length > 0 || imgs.length > 0 || badges.length > 0;
+  const sourceHeads = hasSavedSlides ? heads : fallbackHeads;
+  const sourceSubs = hasSavedSlides ? subs : fallbackSubs;
+  const count = Math.max(
+    sourceHeads.length,
+    sourceSubs.length,
+    imgs.length,
+    badges.length,
+  );
 
   return Array.from({ length: count }, (_, i) => ({
     id: i,
-    headline: heads[i] ?? "",
-    sub: subs[i] ?? "",
+    headline: sourceHeads[i] ?? "",
+    sub: sourceSubs[i] ?? "",
     imageUrl: imgs[i] ?? "",
     badge: badges[i] ?? "",
   }));
