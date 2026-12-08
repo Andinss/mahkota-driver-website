@@ -10,12 +10,9 @@ import {
   Call02Icon,
   Car01Icon,
   File01Icon,
-  Files01Icon,
-  Home01Icon,
   HelpCircleIcon,
   LegalDocument01Icon,
   SecurityCheckIcon,
-  KeyIcon,
   Logout02Icon,
   Megaphone01Icon,
   StarSquareIcon,
@@ -34,10 +31,9 @@ interface TabDef {
 }
 
 /** Urutan menu mengikuti urutan section di beranda, dari atas ke bawah. */
-const GROUPS: { label: string; icon: IconSvgElement; tabs: TabDef[] }[] = [
+const GROUPS: { label: string; tabs: TabDef[] }[] = [
   {
     label: "Beranda",
-    icon: Home01Icon,
     tabs: [
       { key: "hero", label: "Hero", icon: Megaphone01Icon },
       {
@@ -54,7 +50,6 @@ const GROUPS: { label: string; icon: IconSvgElement; tabs: TabDef[] }[] = [
   },
   {
     label: "Halaman lain",
-    icon: Files01Icon,
     tabs: [
       { key: "about", label: "Halaman Tentang", icon: File01Icon },
       { key: "faq", label: "FAQ", icon: HelpCircleIcon },
@@ -80,7 +75,6 @@ const NAV_SCROLL =
 
 interface SidebarProps {
   onLogout: () => void;
-  onOpenPassword: () => void;
   isLoggingOut: boolean;
   /** Jumlah item per menu, ditampilkan sebagai lencana kecil. */
   counts?: Partial<Record<TabKey, number>>;
@@ -91,7 +85,6 @@ interface SidebarProps {
 
 export default function AdminSidebar({
   onLogout,
-  onOpenPassword,
   isLoggingOut,
   counts,
   open,
@@ -139,18 +132,12 @@ export default function AdminSidebar({
       >
         <div className="a-brand">
           <img src="/images/logo.png" alt="" />
-          <div>
-            <b>
-              Mahkota<span>Drive</span>
-            </b>
-            <span className="a-ey">PANEL ADMIN</span>
-          </div>
+          <b>
+            Mahkota <span>Drive</span>
+          </b>
         </div>
 
-        <nav
-          className={`a-nav ${NAV_SCROLL}`}
-          aria-label="Tab navigasi admin"
-        >
+        <nav className={`a-nav ${NAV_SCROLL}`} aria-label="Tab navigasi admin">
           {GROUPS.map((group, gi) => {
             const isOpen = openGroups.includes(group.label);
             const panelId = `nav-group-${gi}`;
@@ -164,10 +151,8 @@ export default function AdminSidebar({
                   aria-controls={panelId}
                   onClick={() => toggleGroup(group.label)}
                 >
-                  <span className="a-gi">
-                    <Ico icon={group.icon} />
-                  </span>
                   <span className="a-gl">{group.label}</span>
+                  <span className="a-gc">{group.tabs.length}</span>
                   <Ico icon={ArrowDown01Icon} className="a-chev" />
                 </button>
                 <div
@@ -206,10 +191,6 @@ export default function AdminSidebar({
         </nav>
 
         <div className="a-side-foot">
-          <button type="button" className="a-nav-item" onClick={onOpenPassword}>
-            <Ico icon={KeyIcon} />
-            Ubah password
-          </button>
           <button
             type="button"
             className="a-nav-item a-out"
