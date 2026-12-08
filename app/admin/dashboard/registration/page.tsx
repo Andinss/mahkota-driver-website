@@ -5,10 +5,13 @@ import { useDashboard } from "../_components/DashboardShell";
 
 export default function RegistrationPage() {
   const { content, save } = useDashboard();
+
   return (
     <RegistrationTab
       data={content.registration}
-      onSave={(d) => save("registration", d)}
+      onSave={(data) => save("registration", data)}
+      contact={content.contact}
+      onSaveContact={(data) => save("contact", data)}
     />
   );
 }

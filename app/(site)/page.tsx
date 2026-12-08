@@ -39,7 +39,10 @@ export default async function Home() {
         settings={content.contact.homeSectionSettings?.testimonials}
       />
 
-      <Steps registration={content.registration} />
+      <Steps
+        registration={content.registration}
+        settings={content.contact.homeSectionSettings?.registration}
+      />
 
       <Contact contact={content.contact} />
     </main>
