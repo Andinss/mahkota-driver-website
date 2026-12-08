@@ -21,18 +21,16 @@ export const statisticsSchema = z.object({
 // Testimonials
 // ============================================
 export const testimonialsSchema = z.object({
-  items: z
-    .array(
-      z.object({
-        id: z.string(),
-        name: z.string().min(1),
-        description: z.string().optional(),
-        photoUrl: z.string().nullable(),
-        quote: z.string().min(1),
-        rating: z.number().int().min(1).max(5),
-      }),
-    )
-    .min(3),
+  items: z.array(
+    z.object({
+      id: z.string(),
+      name: z.string().min(1),
+      description: z.string().optional(),
+      photoUrl: z.string().nullable(),
+      quote: z.string().min(1),
+      rating: z.number().int().min(1).max(5),
+    }),
+  ),
 });
 
 // ============================================
@@ -96,7 +94,7 @@ export const registrationSchema = z
   });
 
 // ============================================
-// Hero Settings
+// Shared URL Validation
 // ============================================
 const safeHrefSchema = z
   .string()
@@ -111,6 +109,9 @@ const safeHrefSchema = z
     "Tautan harus berupa URL relatif, HTTP(S), telepon, atau email.",
   );
 
+// ============================================
+// Hero Settings
+// ============================================
 export const heroSettingsSchema = z.object({
   cta: z.object({
     primaryLabel: z.string().min(1).max(60),
@@ -128,6 +129,27 @@ export const heroSettingsSchema = z.object({
       }),
     )
     .length(3),
+});
+
+// ============================================
+// Home Section Settings
+// ============================================
+const sectionCopySchema = z.object({
+  eyebrow: z.string().max(80).optional(),
+  title: z.string().min(1).max(150),
+  titleHighlight: z.string().max(100).optional(),
+  description: z.string().max(500),
+  ctaLabel: z.string().max(60).optional(),
+  ctaHref: safeHrefSchema.optional(),
+});
+
+export const homeSectionSettingsSchema = z.object({
+  services: sectionCopySchema.optional(),
+  advantages: sectionCopySchema.optional(),
+  fleet: sectionCopySchema.optional(),
+  testimonials: sectionCopySchema.optional(),
+  registration: sectionCopySchema.optional(),
+  contact: sectionCopySchema.optional(),
 });
 
 // ============================================
@@ -165,8 +187,11 @@ export const contactSchema = z.object({
   heroImageUrls: z.array(z.string().max(2048)).optional(),
   heroBadges: z.array(z.string().max(100)).optional(),
 
-  // Opsional agar data Contact lama tetap lolos validasi.
+  // Pengaturan Hero lama tetap opsional.
   heroSettings: heroSettingsSchema.optional(),
+
+  // Pengaturan judul, deskripsi, dan CTA section beranda.
+  homeSectionSettings: homeSectionSettingsSchema.optional(),
 });
 
 // ============================================

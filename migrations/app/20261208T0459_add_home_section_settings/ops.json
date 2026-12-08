@@ -1,0 +1,122 @@
+[
+  {
+    "id": "column.public.Contact.heroSettings",
+    "label": "Add column \"heroSettings\" to \"Contact\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "heroSettings",
+        "table": "Contact"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"heroSettings\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "Contact",
+          "heroSettings"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"heroSettings\" on \"Contact\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"heroSettings\"",
+        "sql": "ALTER TABLE \"public\".\"Contact\" ADD COLUMN \"heroSettings\" json"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"heroSettings\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "Contact",
+          "heroSettings"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"heroSettings\" on \"Contact\""
+        }
+      },
+      {
+        "description": "verify column \"heroSettings\" has type \"json\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" INNER JOIN \"pg_class\" AS \"c\" ON \"c\".\"oid\" = \"a\".\"attrelid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"a\".\"attname\" = $3 AND (format_type(\"a\".\"atttypid\", \"a\".\"atttypmod\")) = $4 AND NOT (\"a\".\"attisdropped\"))) AS \"result\"",
+        "params": [
+          "public",
+          "Contact",
+          "heroSettings",
+          "json"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "column.public.Contact.homeSectionSettings",
+    "label": "Add column \"homeSectionSettings\" to \"Contact\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "homeSectionSettings",
+        "table": "Contact"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"homeSectionSettings\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "Contact",
+          "homeSectionSettings"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"homeSectionSettings\" on \"Contact\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"homeSectionSettings\"",
+        "sql": "ALTER TABLE \"public\".\"Contact\" ADD COLUMN \"homeSectionSettings\" json"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"homeSectionSettings\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "Contact",
+          "homeSectionSettings"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"homeSectionSettings\" on \"Contact\""
+        }
+      },
+      {
+        "description": "verify column \"homeSectionSettings\" has type \"json\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" INNER JOIN \"pg_class\" AS \"c\" ON \"c\".\"oid\" = \"a\".\"attrelid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"a\".\"attname\" = $3 AND (format_type(\"a\".\"atttypid\", \"a\".\"atttypmod\")) = $4 AND NOT (\"a\".\"attisdropped\"))) AS \"result\"",
+        "params": [
+          "public",
+          "Contact",
+          "homeSectionSettings",
+          "json"
+        ]
+      }
+    ]
+  }
+]

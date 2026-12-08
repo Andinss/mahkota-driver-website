@@ -57,6 +57,9 @@ model Contact {
   // Pengaturan tombol CTA dan tiga benefit pada Hero.
   heroSettings     Json?
 
+  // Pengaturan judul, deskripsi, dan CTA section beranda.
+  homeSectionSettings Json?
+
   createdAt        DateTime  @default(now()) @onCreate(now())
   updatedAt        temporal.UpdatedAt
 }

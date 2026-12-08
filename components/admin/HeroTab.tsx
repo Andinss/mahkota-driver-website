@@ -74,6 +74,7 @@ function toSlides(data: ContactData): Slide[] {
     "Servis Gratis,\nSiap Jalan\nSetiap Hari.",
     "Daftar Cepat,\nMulai Narik\nHari Ini.",
   ];
+
   const fallbackSubs = [
     "Sewa armada harian, mingguan, atau bulanan. Langsung siap jalan.",
     "Perawatan dan bantuan darurat kami yang urus, Anda fokus narik.",
@@ -82,8 +83,10 @@ function toSlides(data: ContactData): Slide[] {
 
   const hasSavedSlides =
     heads.length > 0 || subs.length > 0 || imgs.length > 0 || badges.length > 0;
+
   const sourceHeads = hasSavedSlides ? heads : fallbackHeads;
   const sourceSubs = hasSavedSlides ? subs : fallbackSubs;
+
   const count = Math.max(
     sourceHeads.length,
     sourceSubs.length,
@@ -680,7 +683,13 @@ export default function HeroTab({ data, onSave }: HeroTabProps) {
           <div className="a-grid-2">
             {settings.benefits.map((benefit, index) => (
               <div className="a-field" key={benefit.id}>
-                <label htmlFor={`benefit-title-${index}`}>
+                <label
+                  htmlFor={`benefit-title-${index}`}
+                  style={{
+                    display: "block",
+                    marginBottom: 8,
+                  }}
+                >
                   Judul keunggulan {index + 1}
                 </label>
 
@@ -694,7 +703,14 @@ export default function HeroTab({ data, onSave }: HeroTabProps) {
                   }
                 />
 
-                <label htmlFor={`benefit-description-${index}`}>
+                <label
+                  htmlFor={`benefit-description-${index}`}
+                  style={{
+                    display: "block",
+                    marginTop: 14,
+                    marginBottom: 8,
+                  }}
+                >
                   Keterangan keunggulan {index + 1}
                 </label>
 

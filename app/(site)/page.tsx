@@ -12,15 +12,35 @@ import Contact from "@/components/sections/Contact";
 
 export default async function Home() {
   const content = await readAllContent();
+
   return (
     <main id="top">
       <Hero fleet={content.fleet} contact={content.contact} />
+
       <About contact={content.contact} statistics={content.statistics} />
-      <Services services={content.services} />
-      <WhyUs services={content.services} />
-      <Fleet fleet={content.fleet} />
-      <Testimonials testimonials={content.testimonials} />
+
+      <Services
+        services={content.services}
+        settings={content.contact.homeSectionSettings?.services}
+      />
+
+      <WhyUs
+        services={content.services}
+        settings={content.contact.homeSectionSettings?.advantages}
+      />
+
+      <Fleet
+        fleet={content.fleet}
+        settings={content.contact.homeSectionSettings?.fleet}
+      />
+
+      <Testimonials
+        testimonials={content.testimonials}
+        settings={content.contact.homeSectionSettings?.testimonials}
+      />
+
       <Steps registration={content.registration} />
+
       <Contact contact={content.contact} />
     </main>
   );

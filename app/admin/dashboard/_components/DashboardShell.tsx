@@ -242,9 +242,9 @@ export default function DashboardShell({ children }: { children: ReactNode }) {
   if (!content) return null;
 
   const counts = {
-    testimonials: content.testimonials.items.length,
-    fleet: content.fleet.vehicles.length,
-    registration: content.registration.steps.length,
+    testimonials: content.testimonials?.items?.length ?? 0,
+    fleet: content.fleet?.vehicles?.length ?? 0,
+    registration: content.registration?.steps?.length ?? 0,
   };
 
   return (
