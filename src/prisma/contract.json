@@ -155,6 +155,13 @@
                   "kind": "scalar"
                 }
               },
+              "homeSectionSettings": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/json@1",
+                  "kind": "scalar"
+                }
+              },
               "id": {
                 "nullable": false,
                 "type": {
@@ -241,6 +248,9 @@
                 },
                 "homeAboutText": {
                   "column": "homeAboutText"
+                },
+                "homeSectionSettings": {
+                  "column": "homeSectionSettings"
                 },
                 "id": {
                   "column": "id"
@@ -948,6 +958,11 @@
                   "dataType": "pg/text",
                   "nullable": true
                 },
+                "homeSectionSettings": {
+                  "codecId": "pg/json@1",
+                  "dataType": "pg/json",
+                  "nullable": true
+                },
                 "id": {
                   "codecId": "pg/int4@1",
                   "dataType": "pg/int4",
@@ -1475,7 +1490,7 @@
         "kind": "postgres-schema"
       }
     },
-    "storageHash": "46f28981b24f180a10dfff3dc028a937f96c1f01b02f8478b59e943fdd11f484"
+    "storageHash": "3ac9a17e5bb1907d2a0c98c53e8fcfc95f973b0b0ecf25a0ba844ea45ad192aa"
   },
   "execution": {
     "executionHash": "d1942b97ea225ca315b66e299dc499ac5e46ac0af6280d841b8c23bd99cc64d7",

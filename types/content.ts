@@ -42,6 +42,28 @@ export interface HeroSettings {
 }
 
 // ============================================
+// Home Section Settings
+// ============================================
+
+export interface SectionCopy {
+  eyebrow?: string;
+  title: string;
+  titleHighlight?: string;
+  description: string;
+  ctaLabel?: string;
+  ctaHref?: string;
+}
+
+export interface HomeSectionSettings {
+  services?: SectionCopy;
+  advantages?: SectionCopy;
+  fleet?: SectionCopy;
+  testimonials?: SectionCopy;
+  registration?: SectionCopy;
+  contact?: SectionCopy;
+}
+
+// ============================================
 // Contact (General)
 // ============================================
 export interface ContactData {
@@ -68,6 +90,7 @@ export interface ContactData {
   heroBadges?: string[];
 
   heroSettings?: HeroSettings;
+  homeSectionSettings?: HomeSectionSettings;
 }
 
 // ============================================
