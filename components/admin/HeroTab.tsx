@@ -9,7 +9,9 @@ import {
   InformationCircleIcon,
   Megaphone01Icon,
 } from "@hugeicons/core-free-icons";
-import { ContactData } from "@/types/content";
+
+import type { ContactData, HeroSettings, HeroBenefit } from "@/types/content";
+
 import Toast, { ToastType } from "./Toast";
 import ConfirmDialog from "./ConfirmDialog";
 import PageHeader from "./PageHeader";
@@ -19,12 +21,10 @@ import Ico from "./Ico";
 import PhotoUpload from "./PhotoUpload";
 
 interface HeroTabProps {
-  /** Hero disimpan di data `contact` (heroHeadlines + heroSubheadlines). */
   data: ContactData;
   onSave: (data: ContactData) => Promise<void>;
 }
 
-/** Satu slide = satu judul + satu sub-judul + gambar slide (array paralel). */
 interface Slide {
   id: number;
   headline: string;
@@ -33,12 +33,42 @@ interface Slide {
   badge: string;
 }
 
+type HeroSubTab = "slides" | "cta" | "benefits";
+
+const DEFAULT_SETTINGS: HeroSettings = {
+  cta: {
+    primaryLabel: "Daftar Sekarang",
+    primaryHref: "/#kontak",
+    secondaryLabel: "Lihat Armada",
+    secondaryHref: "/#armada",
+  },
+  benefits: [
+    {
+      id: "service",
+      title: "Servis Gratis",
+      description: "Perawatan ditanggung",
+    },
+    {
+      id: "support",
+      title: "Dukungan 24 Jam",
+      description: "Bantuan di jalan",
+    },
+    {
+      id: "payment",
+      title: "Tanpa DP Besar",
+      description: "Mulai lebih ringan",
+    },
+  ],
+};
+
 function toSlides(data: ContactData): Slide[] {
   const heads = data.heroHeadlines ?? [];
   const subs = data.heroSubheadlines ?? [];
   const imgs = data.heroImageUrls ?? [];
   const badges = data.heroBadges ?? [];
+
   const count = Math.max(heads.length, subs.length, imgs.length, badges.length);
+
   return Array.from({ length: count }, (_, i) => ({
     id: i,
     headline: heads[i] ?? "",
@@ -48,33 +78,54 @@ function toSlides(data: ContactData): Slide[] {
   }));
 }
 
+function normalizeSettings(data: ContactData): HeroSettings {
+  const saved = data.heroSettings;
+
+  return {
+    cta: {
+      ...DEFAULT_SETTINGS.cta,
+      ...saved?.cta,
+    },
+    benefits:
+      saved?.benefits?.length === 3
+        ? saved.benefits.map((item) => ({ ...item }))
+        : DEFAULT_SETTINGS.benefits.map((item) => ({ ...item })),
+  };
+}
+
 const MIN_SLIDES = 3;
 
-const snap = (slides: Slide[]) =>
-  JSON.stringify(
-    slides.map(({ headline, sub, imageUrl, badge }) => ({
-      headline,
-      sub,
-      imageUrl,
-      badge,
-    })),
-  );
+function snapshot(slides: Slide[], settings: HeroSettings) {
+  return JSON.stringify({ slides, settings });
+}
 
 export default function HeroTab({ data, onSave }: HeroTabProps) {
-  const [slides, setSlides] = useState<Slide[]>(() => toSlides(data));
-  const [baseline, setBaseline] = useState(() => snap(toSlides(data)));
+  const initialSlides = toSlides(data);
+  const initialSettings = normalizeSettings(data);
+
+  const [slides, setSlides] = useState<Slide[]>(initialSlides);
+  const [settings, setSettings] = useState<HeroSettings>(initialSettings);
+
+  const [baseline, setBaseline] = useState(() =>
+    snapshot(initialSlides, initialSettings),
+  );
+
   const [saving, setSaving] = useState(false);
+
   const [toast, setToast] = useState<{
     message: string;
     type: ToastType;
   } | null>(null);
 
   const [confirmRemove, setConfirmRemove] = useState<number | null>(null);
+
   const [openId, setOpenId] = useState<number | null>(
-    () => toSlides(data)[0]?.id ?? null,
+    initialSlides[0]?.id ?? null,
   );
 
-  const dirty = snap(slides) !== baseline;
+  const [activeSubTab, setActiveSubTab] = useState<HeroSubTab>("slides");
+
+  const dirty = snapshot(slides, settings) !== baseline;
   const atMin = slides.length <= MIN_SLIDES;
 
   function updateSlide(
@@ -83,12 +134,38 @@ export default function HeroTab({ data, onSave }: HeroTabProps) {
     value: string,
   ) {
     setSlides((prev) =>
-      prev.map((s) => (s.id === id ? { ...s, [field]: value } : s)),
+      prev.map((slide) =>
+        slide.id === id ? { ...slide, [field]: value } : slide,
+      ),
     );
   }
 
+  function updateCta(field: keyof HeroSettings["cta"], value: string) {
+    setSettings((prev) => ({
+      ...prev,
+      cta: {
+        ...prev.cta,
+        [field]: value,
+      },
+    }));
+  }
+
+  function updateBenefit(
+    index: number,
+    field: keyof HeroBenefit,
+    value: string,
+  ) {
+    setSettings((prev) => ({
+      ...prev,
+      benefits: prev.benefits.map((benefit, i) =>
+        i === index ? { ...benefit, [field]: value } : benefit,
+      ),
+    }));
+  }
+
   function addSlide() {
-    const id = slides.reduce((max, s) => Math.max(max, s.id), -1) + 1;
+    const id = slides.reduce((max, slide) => Math.max(max, slide.id), -1) + 1;
+
     setSlides((prev) => [
       ...prev,
       {
@@ -99,6 +176,7 @@ export default function HeroTab({ data, onSave }: HeroTabProps) {
         badge: "",
       },
     ]);
+
     setOpenId(id);
   }
 
@@ -110,11 +188,19 @@ export default function HeroTab({ data, onSave }: HeroTabProps) {
       });
       return;
     }
+
     setConfirmRemove(id);
   }
 
-  async function save(list: Slide[], successMessage: string) {
-    const filled = list.filter((s) => s.headline.trim() || s.sub.trim());
+  async function save(
+    list: Slide[],
+    currentSettings: HeroSettings,
+    successMessage: string,
+  ) {
+    const filled = list.filter(
+      (slide) => slide.headline.trim() || slide.sub.trim(),
+    );
+
     if (filled.length < MIN_SLIDES) {
       setToast({
         message: `Minimal ${MIN_SLIDES} slide hero dengan judul diperlukan.`,
@@ -122,7 +208,9 @@ export default function HeroTab({ data, onSave }: HeroTabProps) {
       });
       return;
     }
-    const missing = filled.findIndex((s) => !s.headline.trim());
+
+    const missing = filled.findIndex((slide) => !slide.headline.trim());
+
     if (missing !== -1) {
       setToast({
         message: `Slide ${missing + 1} belum punya judul.`,
@@ -131,31 +219,79 @@ export default function HeroTab({ data, onSave }: HeroTabProps) {
       return;
     }
 
+    const cta = currentSettings.cta;
+
+    if (
+      !cta.primaryLabel.trim() ||
+      !cta.primaryHref.trim() ||
+      !cta.secondaryLabel.trim() ||
+      !cta.secondaryHref.trim()
+    ) {
+      setToast({
+        message: "Semua label dan tautan tombol CTA wajib diisi.",
+        type: "error",
+      });
+      return;
+    }
+
+    const invalidBenefit = currentSettings.benefits.find(
+      (benefit) => !benefit.title.trim() || !benefit.description.trim(),
+    );
+
+    if (invalidBenefit) {
+      setToast({
+        message: "Judul dan deskripsi ketiga benefit wajib diisi.",
+        type: "error",
+      });
+      return;
+    }
+
     setSaving(true);
+
     try {
-      const withValues = filled.map((s) => ({
-        ...s,
-        imageUrl: s.imageUrl.trim(),
-        badge: s.badge.trim(),
+      const withValues = filled.map((slide) => ({
+        ...slide,
+        headline: slide.headline.trim(),
+        sub: slide.sub.trim(),
+        imageUrl: slide.imageUrl.trim(),
+        badge: slide.badge.trim(),
       }));
+
+      const cleanedSettings: HeroSettings = {
+        cta: {
+          primaryLabel: cta.primaryLabel.trim(),
+          primaryHref: cta.primaryHref.trim(),
+          secondaryLabel: cta.secondaryLabel.trim(),
+          secondaryHref: cta.secondaryHref.trim(),
+        },
+        benefits: currentSettings.benefits.map((benefit) => ({
+          ...benefit,
+          title: benefit.title.trim(),
+          description: benefit.description.trim(),
+        })),
+      };
+
       await onSave({
         ...data,
-        heroHeadlines: withValues.map((s) => s.headline.trim()),
-        heroSubheadlines: withValues.map((s) => s.sub.trim()),
-        heroImageUrls: withValues.map((s) => s.imageUrl),
-        heroBadges: withValues.map((s) => s.badge),
+        heroHeadlines: withValues.map((slide) => slide.headline),
+        heroSubheadlines: withValues.map((slide) => slide.sub),
+        heroImageUrls: withValues.map((slide) => slide.imageUrl),
+        heroBadges: withValues.map((slide) => slide.badge),
+        heroSettings: cleanedSettings,
       });
-      const cleaned = withValues.map((s) => ({
-        ...s,
-        headline: s.headline.trim(),
-        sub: s.sub.trim(),
-      }));
-      setSlides(cleaned);
-      setBaseline(snap(cleaned));
-      setToast({ message: successMessage, type: "success" });
-    } catch (err) {
+
+      setSlides(withValues);
+      setSettings(cleanedSettings);
+      setBaseline(snapshot(withValues, cleanedSettings));
+
       setToast({
-        message: err instanceof Error ? err.message : "Gagal menyimpan data.",
+        message: successMessage,
+        type: "success",
+      });
+    } catch (error) {
+      setToast({
+        message:
+          error instanceof Error ? error.message : "Gagal menyimpan data.",
         type: "error",
       });
     } finally {
@@ -163,193 +299,398 @@ export default function HeroTab({ data, onSave }: HeroTabProps) {
     }
   }
 
-  /** Hapus slide langsung disimpan, seperti hapus data di menu lain. */
   async function confirmRemoveSlide() {
     if (confirmRemove === null) return;
-    const next = slides.filter((x) => x.id !== confirmRemove);
-    setSlides(next);
-    if (openId === confirmRemove) setOpenId(null);
+
+    const next = slides.filter((slide) => slide.id !== confirmRemove);
+
     setConfirmRemove(null);
-    await save(next, "Slide dihapus.");
+
+    if (openId === confirmRemove) {
+      setOpenId(null);
+    }
+
+    setSlides(next);
+
+    await save(next, settings, "Slide dihapus.");
   }
 
-  function handleSubmit(e: FormEvent) {
-    e.preventDefault();
-    void save(slides, "Hero disimpan.");
+  function handleSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    void save(slides, settings, "Pengaturan Hero berhasil disimpan.");
   }
 
   return (
     <form onSubmit={handleSubmit}>
       <PageHeader
         title="Hero"
-        description="Bagian paling atas beranda. Slide berganti otomatis di website."
+        description="Kelola slide, tombol CTA, dan keunggulan yang tampil di bagian paling atas beranda."
       />
 
-      <section className="a-card">
-        <div className="a-sec-bar">
+      {/* NAVIGASI 3 TAB */}
+      <div className="a-sub-head">
+        <div className="a-seg" role="tablist" aria-label="Pengaturan Hero">
+          <button
+            type="button"
+            role="tab"
+            aria-selected={activeSubTab === "slides"}
+            className={activeSubTab === "slides" ? "a-on" : ""}
+            onClick={() => setActiveSubTab("slides")}
+          >
+            Slide Hero <small>{slides.length}</small>
+          </button>
+
+          <button
+            type="button"
+            role="tab"
+            aria-selected={activeSubTab === "cta"}
+            className={activeSubTab === "cta" ? "a-on" : ""}
+            onClick={() => setActiveSubTab("cta")}
+          >
+            Tombol CTA
+          </button>
+
+          <button
+            type="button"
+            role="tab"
+            aria-selected={activeSubTab === "benefits"}
+            className={activeSubTab === "benefits" ? "a-on" : ""}
+            onClick={() => setActiveSubTab("benefits")}
+          >
+            Benefit <small>{settings.benefits.length}</small>
+          </button>
+        </div>
+      </div>
+
+      {/* TAB 1: SLIDE HERO */}
+      {activeSubTab === "slides" && (
+        <section className="a-card">
+          <div className="a-sec-bar">
+            <SectionHead
+              icon={Megaphone01Icon}
+              title="Teks hero beranda"
+              description="Tiap slide punya judul, sub-judul, badge, dan gambar sendiri."
+            />
+
+            <div className="a-sec-act">
+              <span className="a-tag">{slides.length} slide</span>
+
+              <button
+                type="button"
+                className="a-btn a-bd a-sm"
+                onClick={addSlide}
+                disabled={saving}
+              >
+                <Ico icon={Add01Icon} />
+                Tambah slide
+              </button>
+            </div>
+          </div>
+
+          <p className="a-rule" style={{ marginBottom: 16 }}>
+            <Ico icon={InformationCircleIcon} />
+            Minimal {MIN_SLIDES} slide. Slide tambahan otomatis ikut berputar di
+            beranda.
+          </p>
+
+          <div className="a-slides">
+            {slides.map((slide, index) => {
+              const open = openId === slide.id;
+
+              return (
+                <div
+                  key={slide.id}
+                  className={`a-slide ${open ? "a-open" : ""}`.trim()}
+                >
+                  <div className="a-slide-h">
+                    <button
+                      type="button"
+                      className="a-slide-t"
+                      onClick={() => setOpenId(open ? null : slide.id)}
+                      aria-expanded={open}
+                    >
+                      <span className="a-slide-n">{index + 1}</span>
+
+                      {!open && (
+                        <span
+                          className="a-slide-thumb"
+                          style={
+                            slide.imageUrl
+                              ? {
+                                  backgroundImage: `url(${JSON.stringify(slide.imageUrl)})`,
+                                }
+                              : undefined
+                          }
+                          aria-hidden="true"
+                        />
+                      )}
+
+                      <span className="a-slide-s">
+                        <b>Slide {index + 1}</b>
+
+                        {!open && (
+                          <span>{slide.headline || "Belum ada judul"}</span>
+                        )}
+                      </span>
+
+                      {slide.badge && (
+                        <span className="a-tag">{slide.badge}</span>
+                      )}
+
+                      <Ico
+                        icon={open ? ArrowUp01Icon : ArrowDown01Icon}
+                        className="a-slide-chev"
+                      />
+                    </button>
+
+                    <button
+                      type="button"
+                      className={`a-icon-btn a-sm a-del ${atMin ? "a-locked" : ""}`.trim()}
+                      onClick={() => requestRemove(slide.id)}
+                      title={
+                        atMin
+                          ? `Minimal ${MIN_SLIDES} slide diperlukan`
+                          : "Hapus slide"
+                      }
+                      aria-label={`Hapus slide ${index + 1}`}
+                      disabled={saving}
+                    >
+                      <Ico icon={Delete02Icon} />
+                    </button>
+                  </div>
+
+                  {open && (
+                    <div className="a-slide-b">
+                      <div className="a-slide-form">
+                        <div className="a-field a-field-sm">
+                          <label htmlFor={`hl-${slide.id}`}>Judul</label>
+
+                          <textarea
+                            id={`hl-${slide.id}`}
+                            className="a-input a-ta"
+                            rows={2}
+                            value={slide.headline}
+                            onChange={(event) =>
+                              updateSlide(
+                                slide.id,
+                                "headline",
+                                event.target.value,
+                              )
+                            }
+                            placeholder="Tulis judul, Enter untuk baris baru"
+                          />
+                        </div>
+
+                        <div className="a-field a-field-sm">
+                          <label htmlFor={`sh-${slide.id}`}>Sub-judul</label>
+
+                          <textarea
+                            id={`sh-${slide.id}`}
+                            className="a-input a-ta"
+                            rows={2}
+                            value={slide.sub}
+                            onChange={(event) =>
+                              updateSlide(slide.id, "sub", event.target.value)
+                            }
+                            placeholder="Satu atau dua kalimat pendukung"
+                          />
+                        </div>
+
+                        <div className="a-field a-field-sm">
+                          <label htmlFor={`badge-${slide.id}`}>Badge</label>
+
+                          <input
+                            id={`badge-${slide.id}`}
+                            className="a-input"
+                            type="text"
+                            maxLength={100}
+                            value={slide.badge}
+                            onChange={(event) =>
+                              updateSlide(slide.id, "badge", event.target.value)
+                            }
+                            placeholder="Contoh: Matic, Manual"
+                          />
+                        </div>
+                      </div>
+
+                      <div className="a-slide-side">
+                        <div
+                          className={`a-hp ${slide.imageUrl ? "a-has-img" : ""}`.trim()}
+                          aria-label="Pratinjau slide"
+                        >
+                          {slide.imageUrl && (
+                            <span
+                              className="a-hp-img"
+                              style={{
+                                backgroundImage: `url(${JSON.stringify(slide.imageUrl)})`,
+                              }}
+                              aria-hidden="true"
+                            />
+                          )}
+
+                          <div className="a-hp-top">
+                            <span className="a-k">Pratinjau</span>
+
+                            {slide.badge && (
+                              <span className="a-ey">{slide.badge}</span>
+                            )}
+                          </div>
+
+                          <h4 style={{ whiteSpace: "pre-line" }}>
+                            {slide.headline || "Judul slide"}
+                          </h4>
+
+                          <p>{slide.sub}</p>
+                        </div>
+
+                        <PhotoUpload
+                          category="hero"
+                          value={slide.imageUrl}
+                          onChange={(url) =>
+                            setSlides((prev) =>
+                              prev.map((item) =>
+                                item.id === slide.id
+                                  ? { ...item, imageUrl: url }
+                                  : item,
+                              ),
+                            )
+                          }
+                          label="Gambar slide"
+                          hint="Kosongkan jika slide ini tanpa gambar."
+                        />
+                      </div>
+                    </div>
+                  )}
+                </div>
+              );
+            })}
+          </div>
+        </section>
+      )}
+
+      {/* TAB 2: TOMBOL CTA */}
+      {activeSubTab === "cta" && (
+        <section className="a-card">
           <SectionHead
             icon={Megaphone01Icon}
-            title="Teks hero beranda"
-            description="Tiap slide punya judul, sub-judul, dan gambar sendiri. Tekan Enter di judul untuk memisah baris."
+            title="Tombol CTA Hero"
+            description="Atur tulisan dan tujuan tautan kedua tombol di setiap slide Hero."
           />
-          <div className="a-sec-act">
-            <span className="a-tag">{slides.length} slide</span>
-            <button
-              type="button"
-              className="a-btn a-bd a-sm"
-              onClick={addSlide}
-            >
-              <Ico icon={Add01Icon} />
-              Tambah slide
-            </button>
+
+          <div className="a-grid-2">
+            <div className="a-field">
+              <label htmlFor="hero-primary-label">Teks tombol utama</label>
+
+              <input
+                id="hero-primary-label"
+                className="a-input"
+                maxLength={60}
+                value={settings.cta.primaryLabel}
+                onChange={(event) =>
+                  updateCta("primaryLabel", event.target.value)
+                }
+                placeholder="Daftar Sekarang"
+              />
+            </div>
+
+            <div className="a-field">
+              <label htmlFor="hero-primary-href">Tautan tombol utama</label>
+
+              <input
+                id="hero-primary-href"
+                className="a-input"
+                maxLength={300}
+                value={settings.cta.primaryHref}
+                onChange={(event) =>
+                  updateCta("primaryHref", event.target.value)
+                }
+                placeholder="/#kontak"
+              />
+            </div>
+
+            <div className="a-field">
+              <label htmlFor="hero-secondary-label">Teks tombol kedua</label>
+
+              <input
+                id="hero-secondary-label"
+                className="a-input"
+                maxLength={60}
+                value={settings.cta.secondaryLabel}
+                onChange={(event) =>
+                  updateCta("secondaryLabel", event.target.value)
+                }
+                placeholder="Lihat Armada"
+              />
+            </div>
+
+            <div className="a-field">
+              <label htmlFor="hero-secondary-href">Tautan tombol kedua</label>
+
+              <input
+                id="hero-secondary-href"
+                className="a-input"
+                maxLength={300}
+                value={settings.cta.secondaryHref}
+                onChange={(event) =>
+                  updateCta("secondaryHref", event.target.value)
+                }
+                placeholder="/#armada"
+              />
+            </div>
           </div>
-        </div>
-        <p className="a-rule" style={{ marginBottom: 16 }}>
-          <Ico icon={InformationCircleIcon} />
-          Minimal {MIN_SLIDES} slide. Slide tambahan otomatis ikut berputar di
-          beranda.
-        </p>
-        <div className="a-slides">
-          {slides.map((s, i) => {
-            const open = openId === s.id;
-            return (
-              <div
-                key={s.id}
-                className={`a-slide ${open ? "a-open" : ""}`.trim()}
-              >
-                <div className="a-slide-h">
-                  <button
-                    type="button"
-                    className="a-slide-t"
-                    onClick={() => setOpenId(open ? null : s.id)}
-                    aria-expanded={open}
-                  >
-                    <span className="a-slide-n">{i + 1}</span>
-                    {!open && (
-                      <span
-                        className="a-slide-thumb"
-                        style={
-                          s.imageUrl
-                            ? {
-                                backgroundImage: `url(${JSON.stringify(s.imageUrl)})`,
-                              }
-                            : undefined
-                        }
-                        aria-hidden="true"
-                      />
-                    )}
-                    <span className="a-slide-s">
-                      <b>Slide {i + 1}</b>
-                      {!open && <span>{s.headline || "Belum ada judul"}</span>}
-                    </span>
-                    {s.badge && <span className="a-tag">{s.badge}</span>}
-                    <Ico
-                      icon={open ? ArrowUp01Icon : ArrowDown01Icon}
-                      className="a-slide-chev"
-                    />
-                  </button>
-                  <button
-                    type="button"
-                    className={`a-icon-btn a-sm a-del ${atMin ? "a-locked" : ""}`.trim()}
-                    onClick={() => requestRemove(s.id)}
-                    title={
-                      atMin
-                        ? `Minimal ${MIN_SLIDES} slide diperlukan`
-                        : "Hapus slide"
-                    }
-                    aria-label={`Hapus slide ${i + 1}`}
-                  >
-                    <Ico icon={Delete02Icon} />
-                  </button>
-                </div>
-                {open && (
-                  <div className="a-slide-b">
-                    <div className="a-slide-form">
-                      <div className="a-field a-field-sm">
-                        <label htmlFor={`hl-${s.id}`}>Judul</label>
-                        <textarea
-                          id={`hl-${s.id}`}
-                          className="a-input a-ta"
-                          rows={2}
-                          value={s.headline}
-                          onChange={(e) =>
-                            updateSlide(s.id, "headline", e.target.value)
-                          }
-                          placeholder="Tulis judul, Enter untuk baris baru"
-                        />
-                      </div>
-                      <div className="a-field a-field-sm">
-                        <label htmlFor={`sh-${s.id}`}>Sub-judul</label>
-                        <textarea
-                          id={`sh-${s.id}`}
-                          className="a-input a-ta"
-                          rows={2}
-                          value={s.sub}
-                          onChange={(e) =>
-                            updateSlide(s.id, "sub", e.target.value)
-                          }
-                          placeholder="Satu atau dua kalimat pendukung"
-                        />
-                      </div>
-                      <div className="a-field a-field-sm">
-                        <label htmlFor={`badge-${s.id}`}>Badge</label>
-                        <input
-                          id={`badge-${s.id}`}
-                          className="a-input"
-                          type="text"
-                          maxLength={100}
-                          placeholder="Sebagai contoh: Matic, Manual"
-                          value={s.badge}
-                          onChange={(e) =>
-                            updateSlide(s.id, "badge", e.target.value)
-                          }
-                        />
-                      </div>
-                    </div>
-                    <div className="a-slide-side">
-                      <div
-                        className={`a-hp ${s.imageUrl ? "a-has-img" : ""}`.trim()}
-                        aria-label="Pratinjau slide"
-                      >
-                        {s.imageUrl && (
-                          <span
-                            className="a-hp-img"
-                            style={{
-                              backgroundImage: `url(${JSON.stringify(s.imageUrl)})`,
-                            }}
-                            aria-hidden="true"
-                          />
-                        )}
-                        <div className="a-hp-top">
-                          <span className="a-k">Pratinjau</span>
-                          {s.badge && <span className="a-ey">{s.badge}</span>}
-                        </div>
-                        <h4 style={{ whiteSpace: "pre-line" }}>
-                          {s.headline || "Judul slide"}
-                        </h4>
-                        <p>{s.sub}</p>
-                      </div>
-                      <PhotoUpload
-                        category="hero"
-                        value={s.imageUrl}
-                        onChange={(url) =>
-                          setSlides((prev) =>
-                            prev.map((x) =>
-                              x.id === s.id ? { ...x, imageUrl: url } : x,
-                            ),
-                          )
-                        }
-                        label="Gambar slide"
-                        hint="Kosongkan jika slide ini tanpa gambar."
-                      />
-                    </div>
-                  </div>
-                )}
+
+          <p className="a-rule">
+            Tautan dapat berupa alamat internal seperti /#kontak, /#armada, atau
+            URL HTTP(S).
+          </p>
+        </section>
+      )}
+
+      {/* TAB 3: BENEFIT */}
+      {activeSubTab === "benefits" && (
+        <section className="a-card">
+          <SectionHead
+            icon={InformationCircleIcon}
+            title="Keunggulan Hero"
+            description="Tiga keunggulan singkat yang tampil di bawah slide Hero."
+          />
+
+          <div className="a-grid-2">
+            {settings.benefits.map((benefit, index) => (
+              <div className="a-field" key={benefit.id}>
+                <label htmlFor={`benefit-title-${index}`}>
+                  Judul keunggulan {index + 1}
+                </label>
+
+                <input
+                  id={`benefit-title-${index}`}
+                  className="a-input"
+                  maxLength={60}
+                  value={benefit.title}
+                  onChange={(event) =>
+                    updateBenefit(index, "title", event.target.value)
+                  }
+                />
+
+                <label htmlFor={`benefit-description-${index}`}>
+                  Keterangan keunggulan {index + 1}
+                </label>
+
+                <textarea
+                  id={`benefit-description-${index}`}
+                  className="a-input a-ta"
+                  rows={2}
+                  maxLength={120}
+                  value={benefit.description}
+                  onChange={(event) =>
+                    updateBenefit(index, "description", event.target.value)
+                  }
+                />
               </div>
-            );
-          })}
-        </div>
-      </section>
+            ))}
+          </div>
+        </section>
+      )}
 
       <SaveBar dirty={dirty} saving={saving} />
 
@@ -357,8 +698,8 @@ export default function HeroTab({ data, onSave }: HeroTabProps) {
         <ConfirmDialog
           title="Hapus slide?"
           message={`Slide ${
-            slides.findIndex((x) => x.id === confirmRemove) + 1
-          } akan dihapus dari hero dan langsung hilang dari website.`}
+            slides.findIndex((slide) => slide.id === confirmRemove) + 1
+          } akan dihapus dari Hero.`}
           onConfirm={confirmRemoveSlide}
           onCancel={() => setConfirmRemove(null)}
         />

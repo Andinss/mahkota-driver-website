@@ -127,6 +127,13 @@
                   "kind": "scalar"
                 }
               },
+              "heroSettings": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/json@1",
+                  "kind": "scalar"
+                }
+              },
               "heroSubheadlines": {
                 "nullable": true,
                 "type": {
@@ -222,6 +229,9 @@
                 },
                 "heroImageUrls": {
                   "column": "heroImageUrls"
+                },
+                "heroSettings": {
+                  "column": "heroSettings"
                 },
                 "heroSubheadlines": {
                   "column": "heroSubheadlines"
@@ -918,6 +928,11 @@
                   "dataType": "pg/json",
                   "nullable": true
                 },
+                "heroSettings": {
+                  "codecId": "pg/json@1",
+                  "dataType": "pg/json",
+                  "nullable": true
+                },
                 "heroSubheadlines": {
                   "codecId": "pg/json@1",
                   "dataType": "pg/json",
@@ -1460,7 +1475,7 @@
         "kind": "postgres-schema"
       }
     },
-    "storageHash": "8b643c8403db220b5cfda55b40de2be9ff2987b82025c050ff23a9735b483195"
+    "storageHash": "46f28981b24f180a10dfff3dc028a937f96c1f01b02f8478b59e943fdd11f484"
   },
   "execution": {
     "executionHash": "d1942b97ea225ca315b66e299dc499ac5e46ac0af6280d841b8c23bd99cc64d7",

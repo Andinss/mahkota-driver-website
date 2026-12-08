@@ -18,7 +18,7 @@ import type {
 } from '@prisma/orm-postgres/contract-types';
 
 export type StorageHash =
-  StorageHashBase<'8b643c8403db220b5cfda55b40de2be9ff2987b82025c050ff23a9735b483195'>;
+  StorageHashBase<'46f28981b24f180a10dfff3dc028a937f96c1f01b02f8478b59e943fdd11f484'>;
 export type ExecutionHash =
   ExecutionHashBase<'d1942b97ea225ca315b66e299dc499ac5e46ac0af6280d841b8c23bd99cc64d7'>;
 export type ProfileHash =
@@ -316,6 +316,7 @@ export namespace Models {
     heroHeadlines: FieldOutputTypes['public']['Contact']['heroHeadlines'];
     heroImageUrl: FieldOutputTypes['public']['Contact']['heroImageUrl'];
     heroImageUrls: FieldOutputTypes['public']['Contact']['heroImageUrls'];
+    heroSettings: FieldOutputTypes['public']['Contact']['heroSettings'];
     heroSubheadlines: FieldOutputTypes['public']['Contact']['heroSubheadlines'];
     homeAboutPoints: FieldOutputTypes['public']['Contact']['homeAboutPoints'];
     homeAboutText: FieldOutputTypes['public']['Contact']['homeAboutText'];
@@ -495,6 +496,12 @@ type ContractBase = Omit<
                   readonly many: false;
                 };
                 readonly heroImageUrls: {
+                  readonly dataType: 'pg/json';
+                  readonly codecId: 'pg/json@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly heroSettings: {
                   readonly dataType: 'pg/json';
                   readonly codecId: 'pg/json@1';
                   readonly nullable: true;
@@ -1070,6 +1077,10 @@ type ContractBase = Omit<
                 readonly nullable: true;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/json@1' };
               };
+              readonly heroSettings: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/json@1' };
+              };
               readonly heroSubheadlines: {
                 readonly nullable: true;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/json@1' };
@@ -1123,6 +1134,7 @@ type ContractBase = Omit<
                 readonly heroHeadlines: { readonly column: 'heroHeadlines' };
                 readonly heroImageUrl: { readonly column: 'heroImageUrl' };
                 readonly heroImageUrls: { readonly column: 'heroImageUrls' };
+                readonly heroSettings: { readonly column: 'heroSettings' };
                 readonly heroSubheadlines: { readonly column: 'heroSubheadlines' };
                 readonly homeAboutPoints: { readonly column: 'homeAboutPoints' };
                 readonly homeAboutText: { readonly column: 'homeAboutText' };

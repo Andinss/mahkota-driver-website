@@ -1,9 +1,8 @@
-// lib/validation.ts
-// Zod schemas per content category for input validation and sanitization
-
 import { z } from "zod";
 
-// Statistics schema: exactly 3 items, label 1-30 chars, value >= 0
+// ============================================
+// Statistics
+// ============================================
 export const statisticsSchema = z.object({
   items: z
     .array(
@@ -18,7 +17,9 @@ export const statisticsSchema = z.object({
     .length(3),
 });
 
-// Testimonials schema: min 3 items, name/quote non-empty, rating 1-5
+// ============================================
+// Testimonials
+// ============================================
 export const testimonialsSchema = z.object({
   items: z
     .array(
@@ -34,7 +35,9 @@ export const testimonialsSchema = z.object({
     .min(3),
 });
 
-// Services schema: services min 3 (description <= 150 chars), advantages min 3 (description <= 120 chars)
+// ============================================
+// Services
+// ============================================
 export const servicesSchema = z.object({
   services: z
     .array(
@@ -46,6 +49,7 @@ export const servicesSchema = z.object({
       }),
     )
     .min(3),
+
   advantages: z
     .array(
       z.object({
@@ -58,7 +62,9 @@ export const servicesSchema = z.object({
     .min(3),
 });
 
-// Registration schema: steps 3-6, order unique, estimateMinutes 5-15 (dipakai di teks 'Cara Bergabung')
+// ============================================
+// Registration
+// ============================================
 export const registrationSchema = z
   .object({
     steps: z
@@ -72,11 +78,13 @@ export const registrationSchema = z
       )
       .min(3)
       .max(6),
+
     estimateMinutes: z.number().int().min(5).max(15),
   })
   .check((payload) => {
     const orders = payload.value.steps.map((s) => s.order);
     const uniqueOrders = new Set(orders);
+
     if (uniqueOrders.size !== orders.length) {
       payload.issues.push({
         code: "custom",
@@ -87,21 +95,62 @@ export const registrationSchema = z
     }
   });
 
-// Contact schema: whatsappUrl/phone non-empty, address non-empty
+// ============================================
+// Hero Settings
+// ============================================
+const safeHrefSchema = z
+  .string()
+  .min(1)
+  .max(300)
+  .refine(
+    (value) =>
+      value.startsWith("/") ||
+      /^https?:\/\//i.test(value) ||
+      /^tel:/i.test(value) ||
+      /^mailto:/i.test(value),
+    "Tautan harus berupa URL relatif, HTTP(S), telepon, atau email.",
+  );
+
+export const heroSettingsSchema = z.object({
+  cta: z.object({
+    primaryLabel: z.string().min(1).max(60),
+    primaryHref: safeHrefSchema,
+    secondaryLabel: z.string().min(1).max(60),
+    secondaryHref: safeHrefSchema,
+  }),
+
+  benefits: z
+    .array(
+      z.object({
+        id: z.string().min(1),
+        title: z.string().min(1).max(60),
+        description: z.string().min(1).max(120),
+      }),
+    )
+    .length(3),
+});
+
+// ============================================
+// Contact
+// ============================================
 export const contactSchema = z.object({
   whatsappUrl: z.string().min(1),
   phone: z.string().min(1),
   address: z.string().min(1),
+
   socialMedia: z.object({
     instagram: z.string().nullable(),
     facebook: z.string().nullable(),
   }),
+
   heroDescription: z.string().optional(),
   heroImageUrl: z.string().optional(),
   appMockupUrl: z.string().optional(),
+
   homeAboutText: z.string().optional(),
   homeAboutPoints: z.array(z.string()).optional(),
   aboutParagraphs: z.array(z.string()).optional(),
+
   commitments: z
     .array(
       z.object({
@@ -110,15 +159,19 @@ export const contactSchema = z.object({
       }),
     )
     .optional(),
-  // --- VALIDASI UNTUK HERO DINAMIS ---
-  // Hero minimal 3 slide (judul wajib, sub-judul boleh kosong)
+
   heroHeadlines: z.array(z.string().min(1)).min(3).optional(),
   heroSubheadlines: z.array(z.string()).optional(),
   heroImageUrls: z.array(z.string().max(2048)).optional(),
   heroBadges: z.array(z.string().max(100)).optional(),
+
+  // Opsional agar data Contact lama tetap lolos validasi.
+  heroSettings: heroSettingsSchema.optional(),
 });
 
-// Fleet schema: array of vehicles
+// ============================================
+// Fleet
+// ============================================
 export const fleetSchema = z.object({
   vehicles: z
     .array(
@@ -139,7 +192,9 @@ export const fleetSchema = z.object({
     .min(1),
 });
 
-// FAQ schema: pertanyaan dan jawaban tidak boleh kosong
+// ============================================
+// FAQ
+// ============================================
 export const faqSchema = z.object({
   items: z
     .array(
@@ -152,7 +207,9 @@ export const faqSchema = z.object({
     .min(1),
 });
 
-// Halaman legal (Syarat & Ketentuan, Kebijakan Privasi): daftar bagian berjudul
+// ============================================
+// Legal
+// ============================================
 const legalSchema = z.object({
   updatedAt: z.string().min(1),
   sections: z
@@ -165,10 +222,13 @@ const legalSchema = z.object({
     )
     .min(1),
 });
+
 export const termsSchema = legalSchema;
 export const privacySchema = legalSchema;
 
-// Map of category names to their schemas
+// ============================================
+// Category validation
+// ============================================
 const schemas: Record<string, z.ZodType> = {
   statistics: statisticsSchema,
   testimonials: testimonialsSchema,
@@ -181,20 +241,18 @@ const schemas: Record<string, z.ZodType> = {
   privacy: privacySchema,
 };
 
-// Validation result type
 export type ValidationResult<T = unknown> =
   | { success: true; data: T }
   | {
       success: false;
-      error: { issues: Array<{ message: string; path: (string | number)[] }> };
+      error: {
+        issues: Array<{
+          message: string;
+          path: (string | number)[];
+        }>;
+      };
     };
 
-/**
- * Validate data for a specific content category using the appropriate Zod schema.
- * @param category - One of: 'statistics', 'testimonials', 'services', 'registration', 'contact'
- * @param data - Unknown data to validate
- * @returns Validation result with parsed data on success, or error details on failure
- */
 export function validateCategory(
   category: string,
   data: unknown,
@@ -207,7 +265,12 @@ export function validateCategory(
     return {
       success: false,
       error: {
-        issues: [{ message: `Invalid category: ${category}`, path: [] }],
+        issues: [
+          {
+            message: `Invalid category: ${category}`,
+            path: [],
+          },
+        ],
       },
     };
   }
@@ -215,7 +278,10 @@ export function validateCategory(
   const result = schema.safeParse(data);
 
   if (result.success) {
-    return { success: true, data: result.data };
+    return {
+      success: true,
+      data: result.data,
+    };
   }
 
   return {
