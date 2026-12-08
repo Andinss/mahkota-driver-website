@@ -67,6 +67,8 @@ function toSlides(data: ContactData): Slide[] {
   const imgs = data.heroImageUrls ?? [];
   const badges = data.heroBadges ?? [];
 
+  // Jika database belum memiliki slide, gunakan nilai bawaan
+  // agar konten Hero tetap bisa langsung diedit melalui CMS.
   const fallbackHeads = [
     "Narik Online\nTanpa Beli\nMobil.",
     "Servis Gratis,\nSiap Jalan\nSetiap Hari.",
