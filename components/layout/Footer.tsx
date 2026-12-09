@@ -32,8 +32,8 @@ export default function Footer({ contact }: { contact: ContactData }) {
               </div>
             </div>
             <p className="text-sm leading-relaxed max-w-xs mb-4">
-              Mitra perjalanan driver online terpercaya. Sewa armada harian,
-              mingguan, atau bulanan dengan perawatan ditanggung.
+              {contact.footerDescription ||
+                "Mitra perjalanan driver online terpercaya. Sewa armada harian, mingguan, atau bulanan dengan perawatan ditanggung."}
             </p>
             <div className="text-xs text-[#a9b4c6]/70 font-medium">
               By PT Mahkota Nusantara Raya

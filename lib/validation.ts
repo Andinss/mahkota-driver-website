@@ -150,6 +150,7 @@ export const homeSectionSettingsSchema = z.object({
   testimonials: sectionCopySchema.optional(),
   registration: sectionCopySchema.optional(),
   contact: sectionCopySchema.optional(),
+  mapsUrl: safeHrefSchema.optional(),
 });
 
 // ============================================
@@ -159,6 +160,7 @@ export const contactSchema = z.object({
   whatsappUrl: z.string().min(1),
   phone: z.string().min(1),
   address: z.string().min(1),
+  footerDescription: z.string().max(500).optional(),
 
   socialMedia: z.object({
     instagram: z.string().nullable(),

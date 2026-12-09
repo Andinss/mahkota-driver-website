@@ -6,32 +6,55 @@ import {
   Location01Icon,
   Share08Icon,
 } from "@hugeicons/core-free-icons";
-import type { ContactData } from "@/types/content";
+import type { ContactData, SectionCopy } from "@/types/content";
 
-const getWaLink = (text: string) =>
-  `https://wa.me/6289531536509?text=${encodeURIComponent(text)}`;
+const getWaLink = (whatsappUrl: string, text: string) => {
+  try {
+    const url = new URL(whatsappUrl);
+    url.searchParams.set("text", text);
+    return url.toString();
+  } catch {
+    return whatsappUrl;
+  }
+};
 
-export default function Contact({ contact }: { contact: ContactData }) {
+interface ContactProps {
+  contact: ContactData;
+  settings?: Partial<SectionCopy>;
+}
+
+export default function Contact({ contact, settings }: ContactProps) {
+  const eyebrow = settings?.eyebrow ?? "Hubungi Kami";
+  const title = settings?.title ?? "Kontak";
+  const titleHighlight = settings?.titleHighlight ?? "Kami";
+  const description =
+    settings?.description ??
+    "Ada pertanyaan soal armada, skema sewa, atau proses bergabung? Tim Mahkota Drive siap membantu Anda.";
+
   return (
     <section className="sec" id="kontak">
       <div className="w">
         <div className="kt">
           <div>
-            <p className="ey">Hubungi Kami</p>
+            {eyebrow.trim() && <p className="ey">{eyebrow}</p>}
+
             <h2>
-              Kontak <span className="y">Kami</span>
+              {title}{" "}
+              {titleHighlight.trim() && (
+                <span className="y">{titleHighlight}</span>
+              )}
             </h2>
-            <p className="lead">
-              Ada pertanyaan soal armada, skema sewa, atau proses bergabung? Tim
-              Mahkota Drive siap membantu Anda.
-            </p>
+
+            {description.trim() && <p className="lead">{description}</p>}
+
             <a
               className="wa"
               href={getWaLink(
+                contact.whatsappUrl,
                 "Halo Mahkota Drive, saya ingin bertanya tentang rental armada.",
               )}
               target="_blank"
-              rel="noopener"
+              rel="noopener noreferrer"
             >
               <span className="ms">
                 <HugeiconsIcon icon={Chat01Icon} size="1em" />
@@ -42,6 +65,7 @@ export default function Contact({ contact }: { contact: ContactData }) {
               </span>
             </a>
           </div>
+
           <div className="ktg">
             <a
               className="kti"
@@ -57,6 +81,7 @@ export default function Contact({ contact }: { contact: ContactData }) {
                 <b>{contact.phone}</b>
               </span>
             </a>
+
             <div className="kti">
               <span className="ib">
                 <span className="ms">
@@ -68,9 +93,13 @@ export default function Contact({ contact }: { contact: ContactData }) {
                 <b>Bantuan di jalan</b>
               </span>
             </div>
+
             <a
               className="kti w2"
-              href="https://maps.app.goo.gl/izQsC3bPk5BJGp177"
+              href={
+                contact.homeSectionSettings?.mapsUrl ||
+                "https://maps.app.goo.gl/izQsC3bPk5BJGp177"
+              }
               target="_blank"
               rel="noopener"
             >
@@ -80,10 +109,11 @@ export default function Contact({ contact }: { contact: ContactData }) {
                 </span>
               </span>
               <span>
-                <small>Alamat (Klik untuk buka Maps)</small>
+                <small>Alamat</small>
                 <b>{contact.address}</b>
               </span>
             </a>
+
             <div className="kti w2">
               <span className="ib">
                 <span className="ms">
