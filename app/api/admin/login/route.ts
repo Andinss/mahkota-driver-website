@@ -24,6 +24,7 @@ export async function POST(request: Request): Promise<NextResponse> {
 
   // 2. Check rate limit
   const rateLimitResult = checkRateLimit(ip);
+
   if (!rateLimitResult.allowed) {
     return NextResponse.json(
       { error: "Terlalu banyak percobaan login. Silakan coba lagi nanti." },
@@ -38,6 +39,7 @@ export async function POST(request: Request): Promise<NextResponse> {
 
   // 3. Parse request body
   let body: { username?: string; password?: string };
+
   try {
     body = await request.json();
   } catch {
@@ -64,6 +66,7 @@ export async function POST(request: Request): Promise<NextResponse> {
   if (!passwordMatch) {
     // Record failed attempt for rate limiting
     recordFailedAttempt(ip);
+
     return NextResponse.json(
       { error: "Username atau password salah." },
       { status: 401 },

@@ -1,24 +1,41 @@
 "use client";
 
-import { useState, useCallback, type FormEvent } from "react";
+import { useState, useCallback, useEffect, type FormEvent } from "react";
 import {
   Add01Icon,
   Delete02Icon,
   Edit02Icon,
   StarIcon,
 } from "@hugeicons/core-free-icons";
-import { TestimonialsData, Testimonial } from "@/types/content";
+import type {
+  ContactData,
+  SectionCopy,
+  TestimonialsData,
+  Testimonial,
+} from "@/types/content";
 import Toast, { ToastType } from "./Toast";
 import ConfirmDialog from "./ConfirmDialog";
 import PhotoUpload from "./PhotoUpload";
 import PageHeader from "./PageHeader";
+import SectionHead from "./SectionHead";
+import SectionCopyCard from "./SectionCopyCard";
 import Modal from "./Modal";
 import Ico from "./Ico";
 
 interface TestimonialsTabProps {
   data: TestimonialsData;
   onSave: (data: TestimonialsData) => Promise<void>;
+  /** Teks section Testimoni disimpan di data contact. */
+  contact: ContactData;
+  onSaveContact: (data: ContactData) => Promise<void>;
 }
+
+const COPY_DEFAULTS: SectionCopy = {
+  title: "Kata",
+  titleHighlight: "Mitra Driver",
+  description:
+    "Cerita nyata dari mereka yang telah bergabung dan bertumbuh bersama kami.",
+};
 
 interface TestimonialForm {
   name: string;
@@ -38,6 +55,12 @@ const emptyForm: TestimonialForm = {
 
 const MIN_ITEMS = 1;
 
+function getValidItems(
+  data: TestimonialsData | null | undefined,
+): Testimonial[] {
+  return Array.isArray(data?.items) ? data.items : [];
+}
+
 function initials(name: string) {
   return (
     name
@@ -52,8 +75,10 @@ function initials(name: string) {
 export default function TestimonialsTab({
   data,
   onSave,
+  contact,
+  onSaveContact,
 }: TestimonialsTabProps) {
-  const [items, setItems] = useState<Testimonial[]>(data.items);
+  const [items, setItems] = useState<Testimonial[]>(() => getValidItems(data));
   const [editingId, setEditingId] = useState<string | null>(null);
   const [form, setForm] = useState<TestimonialForm>(emptyForm);
   const [showModal, setShowModal] = useState(false);
@@ -69,6 +94,10 @@ export default function TestimonialsTab({
   } | null>(null);
   const [deleting, setDeleting] = useState(false);
 
+  useEffect(() => {
+    setItems(getValidItems(data));
+  }, [data]);
+
   const showToast = useCallback((message: string, type: ToastType) => {
     setToast({ message, type });
   }, []);
@@ -82,6 +111,7 @@ export default function TestimonialsTab({
 
   async function persistData(updatedItems: Testimonial[]) {
     setSaving(true);
+
     try {
       await onSave({ items: updatedItems });
       setItems(updatedItems);
@@ -119,26 +149,35 @@ export default function TestimonialsTab({
       showToast(`Minimal ${MIN_ITEMS} testimoni diperlukan.`, "error");
       return;
     }
+
     setConfirmDelete({ id: item.id, name: item.name });
   }
 
   async function handleConfirmDelete() {
     if (!confirmDelete) return;
+
     setDeleting(true);
+
     const success = await persistData(
-      items.filter((t) => t.id !== confirmDelete.id),
+      items.filter((item) => item.id !== confirmDelete.id),
     );
+
     setDeleting(false);
     setConfirmDelete(null);
-    if (success) showToast("Testimoni dihapus.", "success");
+
+    if (success) {
+      showToast("Testimoni dihapus.", "success");
+    }
   }
 
   async function handleSubmitForm(e: FormEvent) {
     e.preventDefault();
+
     if (!form.name.trim()) {
       setFormError("Nama tidak boleh kosong.");
       return;
     }
+
     if (!form.quote.trim()) {
       setFormError("Kutipan tidak boleh kosong.");
       return;
@@ -154,10 +193,13 @@ export default function TestimonialsTab({
       rating: form.rating,
       photoUrl: form.photoUrl.trim() || null,
     };
+
     const updatedItems = editingId
       ? items.map((item) => (item.id === editingId ? testimonial : item))
       : [...items, testimonial];
+
     const success = await persistData(updatedItems);
+
     if (success) {
       showToast("Testimoni disimpan.", "success");
       closeModal();
@@ -168,25 +210,49 @@ export default function TestimonialsTab({
     <div>
       <PageHeader
         title="Testimoni"
-        description="Ulasan dari mitra driver yang tampil di beranda."
-      >
-        <span className="a-tag">
-          <b>{items.length}</b> testimoni
-        </span>
-        <button
-          type="button"
-          className="a-btn a-bd"
-          onClick={handleAdd}
-          disabled={saving}
-        >
-          <Ico icon={Add01Icon} />
-          Tambah testimoni
-        </button>
-      </PageHeader>
+        description="Section Testimoni di beranda: teks pengantar dan ulasan mitra driver."
+      />
+
+      <SectionCopyCard
+        sectionKey="testimonials"
+        defaults={COPY_DEFAULTS}
+        contact={contact}
+        onSaveContact={onSaveContact}
+        icon={StarIcon}
+        idPrefix="testi-copy"
+        description="Judul dan deskripsi di atas daftar testimoni."
+      />
+
+      <section className="a-card" style={{ marginBottom: 24 }}>
+      <div className="a-sec-bar" style={{ marginBottom: 20 }}>
+        <SectionHead
+          icon={StarIcon}
+          title="Daftar testimoni"
+          description="Tambah, ubah, atau hapus ulasan yang tampil di beranda."
+        />
+        <div className="a-sec-act">
+          <span className="a-tag">
+            <b>{items.length}</b> testimoni
+          </span>
+          <button
+            type="button"
+            className="a-btn a-bd a-sm"
+            onClick={handleAdd}
+            disabled={saving}
+          >
+            <Ico icon={Add01Icon} />
+            Tambah testimoni
+          </button>
+        </div>
+      </div>
 
       <div className="a-grid a-g3">
         {items.map((item) => (
-          <article key={item.id} className="a-card a-item a-testi">
+          <article
+            key={item.id}
+            className="a-card a-item a-testi"
+            style={{ background: "var(--bg)" }}
+          >
             <div className="a-testi-top">
               <div className="a-pic">
                 {item.photoUrl ? (
@@ -195,11 +261,13 @@ export default function TestimonialsTab({
                   initials(item.name)
                 )}
               </div>
+
               <div className="a-who">
                 <b>{item.name}</b>
                 {item.description && <small>{item.description}</small>}
               </div>
             </div>
+
             <div
               className="a-rate"
               role="img"
@@ -213,7 +281,9 @@ export default function TestimonialsTab({
                 />
               ))}
             </div>
+
             <p className="a-quote">{item.quote}</p>
+
             <div className="a-card-foot">
               <button
                 type="button"
@@ -224,7 +294,9 @@ export default function TestimonialsTab({
                 <Ico icon={Edit02Icon} />
                 Edit
               </button>
+
               <span className="a-sp" />
+
               <button
                 type="button"
                 className={`a-icon-btn a-del ${
@@ -241,6 +313,14 @@ export default function TestimonialsTab({
           </article>
         ))}
       </div>
+
+      {items.length === 0 && (
+        <div className="a-empty">
+          Belum ada testimoni. Silakan tambahkan testimoni pertama.
+        </div>
+      )}
+
+      </section>
 
       {showModal && (
         <Modal
@@ -263,6 +343,7 @@ export default function TestimonialsTab({
               autoFocus
             />
           </div>
+
           <div className="a-field">
             <label htmlFor="t-desc">
               Keterangan <span className="a-opt">Opsional</span>
@@ -278,6 +359,7 @@ export default function TestimonialsTab({
               placeholder="Contoh: Driver Gojek Jakarta"
             />
           </div>
+
           <div className="a-field">
             <label htmlFor="t-quote">
               Kutipan <span className="a-req">*</span>
@@ -290,6 +372,7 @@ export default function TestimonialsTab({
               onChange={(e) => setForm({ ...form, quote: e.target.value })}
             />
           </div>
+
           <div className="a-field">
             <span className="a-lbl">Rating</span>
             <div className="a-stars">
@@ -307,6 +390,7 @@ export default function TestimonialsTab({
               ))}
             </div>
           </div>
+
           <PhotoUpload
             value={form.photoUrl}
             onChange={(url) => setForm({ ...form, photoUrl: url })}
@@ -324,6 +408,7 @@ export default function TestimonialsTab({
           loading={deleting}
         />
       )}
+
       {toast && (
         <Toast
           message={toast.message}

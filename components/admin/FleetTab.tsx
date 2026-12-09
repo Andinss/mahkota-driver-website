@@ -10,18 +10,35 @@ import {
   Settings02Icon,
   UserGroupIcon,
 } from "@hugeicons/core-free-icons";
-import { FleetData, FleetVehicle } from "@/types/content";
+import type {
+  ContactData,
+  FleetData,
+  FleetVehicle,
+  SectionCopy,
+} from "@/types/content";
 import Toast, { ToastType } from "./Toast";
 import ConfirmDialog from "./ConfirmDialog";
 import PhotoUpload from "./PhotoUpload";
 import PageHeader from "./PageHeader";
+import SectionHead from "./SectionHead";
+import SectionCopyCard from "./SectionCopyCard";
 import Modal from "./Modal";
 import Ico from "./Ico";
 
 interface FleetTabProps {
   data: FleetData;
   onSave: (data: FleetData) => Promise<void>;
+  /** Teks section Armada disimpan di data contact. */
+  contact: ContactData;
+  onSaveContact: (data: ContactData) => Promise<void>;
 }
+
+const COPY_DEFAULTS: SectionCopy = {
+  title: "Armada",
+  titleHighlight: "Terlaris",
+  description: "",
+  ctaLabel: "Tanya Sewa",
+};
 
 interface VehicleForm {
   name: string;
@@ -41,7 +58,12 @@ const emptyForm: VehicleForm = {
   isBestSeller: false,
 };
 
-export default function FleetTab({ data, onSave }: FleetTabProps) {
+export default function FleetTab({
+  data,
+  onSave,
+  contact,
+  onSaveContact,
+}: FleetTabProps) {
   const [vehicles, setVehicles] = useState<FleetVehicle[]>(data.vehicles);
   const [saving, setSaving] = useState(false);
   const [formError, setFormError] = useState<string | null>(null);
@@ -160,27 +182,52 @@ export default function FleetTab({ data, onSave }: FleetTabProps) {
   return (
     <div>
       <PageHeader
-        title="Katalog armada"
-        description="Tambah, ubah, atau hapus mobil yang tampil di halaman armada."
-      >
-        <span className="a-tag">
-          <b>{vehicles.length}</b> kendaraan
-        </span>
-        <button
-          type="button"
-          className="a-btn a-bd"
-          onClick={handleAdd}
-          disabled={saving}
-        >
-          <Ico icon={Add01Icon} />
-          Tambah armada
-        </button>
-      </PageHeader>
+        title="Armada"
+        description="Section Armada di beranda: teks pengantar dan katalog mobil."
+      />
+
+      <SectionCopyCard
+        sectionKey="fleet"
+        defaults={COPY_DEFAULTS}
+        contact={contact}
+        onSaveContact={onSaveContact}
+        icon={Settings02Icon}
+        withCta
+        idPrefix="fleet-copy"
+        description="Judul, deskripsi, dan label tombol di atas katalog armada."
+      />
+
+      <section className="a-card" style={{ marginBottom: 24 }}>
+      <div className="a-sec-bar" style={{ marginBottom: 20 }}>
+        <SectionHead
+          icon={Car01Icon}
+          title="Katalog armada"
+          description="Tambah, ubah, atau hapus unit yang tampil di beranda."
+        />
+        <div className="a-sec-act">
+          <span className="a-tag">
+            <b>{vehicles.length}</b> kendaraan
+          </span>
+          <button
+            type="button"
+            className="a-btn a-bd a-sm"
+            onClick={handleAdd}
+            disabled={saving}
+          >
+            <Ico icon={Add01Icon} />
+            Tambah armada
+          </button>
+        </div>
+      </div>
 
       {vehicles.length > 0 ? (
         <div className="a-grid a-g3">
           {vehicles.map((v) => (
-            <article key={v.id} className="a-card a-item a-veh">
+            <article
+              key={v.id}
+              className="a-card a-item a-veh"
+              style={{ background: "var(--bg)" }}
+            >
               <div className="a-veh-img">
                 {v.isBestSeller && <span className="a-ey">Terlaris</span>}
                 {v.imageUrl ? (
@@ -244,6 +291,8 @@ export default function FleetTab({ data, onSave }: FleetTabProps) {
           </button>
         </div>
       )}
+
+      </section>
 
       {showModal && (
         <Modal

@@ -9,18 +9,106 @@ export interface FleetVehicle {
   transmission: "manual" | "matic";
   imageUrl?: string;
   isBestSeller?: boolean;
-  /** Harga sewa harian (dalam Rupiah, angka saja) */
   price?: number;
-  /** Biaya join fee / deposit (dalam Rupiah, angka saja) */
   joinFee?: number;
-  /** Deskripsi singkat / solusi untuk driver */
   description?: string;
-  /** List keunggulan spesifik mobil */
   features?: string[];
 }
 
 export interface FleetData {
   vehicles: FleetVehicle[];
+}
+
+// ============================================
+// Hero Settings
+// ============================================
+
+export interface HeroCta {
+  primaryLabel: string;
+  primaryHref: string;
+  secondaryLabel: string;
+  secondaryHref: string;
+}
+
+export interface HeroBenefit {
+  id: string;
+  title: string;
+  description: string;
+}
+
+export interface HeroSettings {
+  cta: HeroCta;
+  benefits: HeroBenefit[];
+}
+
+// ============================================
+// Home Section Settings
+// ============================================
+
+export interface SectionCopy {
+  eyebrow?: string;
+  title: string;
+  titleHighlight?: string;
+  description: string;
+  ctaLabel?: string;
+  ctaHref?: string;
+}
+
+/** Identitas, SEO, data bisnis, dan teks umum situs (semua opsional). */
+export interface SiteSettings {
+  brandName?: string;
+  legalName?: string;
+  tagline?: string;
+  navCtaLabel?: string;
+  footerFollowText?: string;
+
+  /** Pesan WhatsApp bawaan (tombol melayang, Kontak, FAQ). */
+  waMessage?: string;
+  /** Pesan WhatsApp di kartu armada. {mobil} diganti nama mobil. */
+  fleetWaMessage?: string;
+
+  seoTitle?: string;
+  seoDescription?: string;
+  seoKeywords?: string[];
+
+  /** Data bisnis untuk Google (JSON-LD). */
+  priceRange?: string;
+  addressLocality?: string;
+  addressRegion?: string;
+  postalCode?: string;
+  latitude?: number;
+  longitude?: number;
+}
+
+/** Teks tambahan halaman /about. */
+export interface AboutPageSettings {
+  sidebarPoints?: string[];
+  ctaTitle?: string;
+  ctaText?: string;
+}
+
+/** Teks halaman /faq. */
+export interface FaqPageSettings {
+  title?: string;
+  titleHighlight?: string;
+  description?: string;
+  ctaTitle?: string;
+  ctaText?: string;
+}
+
+export interface HomeSectionSettings {
+  services?: SectionCopy;
+  advantages?: SectionCopy;
+  fleet?: SectionCopy;
+  testimonials?: SectionCopy;
+  registration?: SectionCopy;
+  contact?: SectionCopy;
+  mapsUrl?: string;
+
+  // Disimpan di kolom JSON yang sama, jadi tidak perlu migrasi database.
+  site?: SiteSettings;
+  aboutPage?: AboutPageSettings;
+  faqPage?: FaqPageSettings;
 }
 
 // ============================================
@@ -30,10 +118,12 @@ export interface ContactData {
   whatsappUrl: string;
   phone: string;
   address: string;
+  footerDescription?: string;
   socialMedia: {
     instagram: string;
     facebook: string;
   };
+
   heroDescription?: string;
   heroImageUrl?: string;
   appMockupUrl?: string;
@@ -43,11 +133,13 @@ export interface ContactData {
   aboutParagraphs?: string[];
   commitments?: { title: string; description: string }[];
 
-  // --- TAMBAHAN UNTUK HERO DINAMIS ---
   heroHeadlines?: string[];
   heroSubheadlines?: string[];
   heroImageUrls?: string[];
   heroBadges?: string[];
+
+  heroSettings?: HeroSettings;
+  homeSectionSettings?: HomeSectionSettings;
 }
 
 // ============================================
@@ -115,7 +207,6 @@ export interface RegistrationStep {
 
 export interface RegistrationData {
   steps: RegistrationStep[];
-  /** Dipakai di kalimat "Mendaftar hanya sekitar N menit" pada bagian Cara Bergabung. */
   estimateMinutes: number;
 }
 
@@ -133,26 +224,21 @@ export interface FaqData {
 }
 
 // ============================================
-// Halaman legal (Syarat & Ketentuan, Kebijakan Privasi)
+// Halaman legal
 // ============================================
 export interface LegalSection {
   id: string;
   title: string;
-  /**
-   * Isi bagian. Paragraf dipisah satu baris kosong; baris yang diawali "- "
-   * ditampilkan sebagai daftar poin.
-   */
   body: string;
 }
 
 export interface LegalData {
-  /** Tanggal terakhir diubah dari admin, format YYYY-MM-DD. */
   updatedAt: string;
   sections: LegalSection[];
 }
 
 // ============================================
-// All Content (Gabungan)
+// All Content
 // ============================================
 export interface AllContent {
   statistics: StatisticsData;

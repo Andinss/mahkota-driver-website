@@ -24,9 +24,24 @@ const NAV_ITEMS = [
   { id: "kontak", label: "Kontak", href: "#kontak" },
 ];
 
-export default function Navbar() {
+interface NavbarProps {
+  /** Nama brand dari Pengaturan situs. */
+  brandName?: string;
+  /** Teks tombol "Daftar" dari Pengaturan situs. */
+  ctaLabel?: string;
+}
+
+export default function Navbar({
+  brandName = "Mahkota Drive",
+  ctaLabel = "Daftar Sekarang",
+}: NavbarProps) {
+  // Kata pertama putih, sisanya (miring) berwarna emas.
+  const [brandFirst, ...brandRest] = brandName.split(" ");
+  const brandAccent = brandRest.join(" ");
+
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [active, setActive] = useState("");
+  const [scrolled, setScrolled] = useState(false);
   const pathname = usePathname();
 
   // Di halaman selain Beranda, menu aktif ditentukan dari URL (tanpa
@@ -69,6 +84,13 @@ export default function Navbar() {
     }
   };
 
+  // Top bar jadi lebih ringkas & solid setelah halaman di-scroll (semua halaman).
+  useEffect(() => {
+    const handleScrolled = () => setScrolled(window.scrollY > 24);
+    window.addEventListener("scroll", handleScrolled, { passive: true });
+    return () => window.removeEventListener("scroll", handleScrolled);
+  }, []);
+
   useEffect(() => {
     // 1. Deteksi jika user membuka URL ber-hash secara langsung (misal /#armada)
     if (pathname === "/" && window.location.hash) {
@@ -96,15 +118,23 @@ export default function Navbar() {
 
       let current = "";
       for (const item of NAV_ITEMS) {
-        // Hanya cek menu yang berawalan #
-        if (item.href.startsWith("#")) {
-          const id = item.href.replace("#", "");
-          const el = document.getElementById(id);
-          if (el) {
-            const rect = el.getBoundingClientRect();
-            if (rect.top <= window.innerHeight * 0.45 && rect.bottom >= 0) {
-              current = item.id;
-            }
+        // Tentang memiliki halaman tersendiri, tetapi juga section di Beranda.
+        const sectionId =
+          item.id === "tentang"
+            ? "tentang"
+            : item.href.startsWith("#")
+              ? item.href.slice(1)
+              : null;
+
+        if (!sectionId) continue;
+
+        const el = document.getElementById(sectionId);
+
+        if (el) {
+          const rect = el.getBoundingClientRect();
+
+          if (rect.top <= window.innerHeight * 0.45 && rect.bottom >= 0) {
+            current = item.id;
           }
         }
       }
@@ -131,24 +161,19 @@ export default function Navbar() {
 
   return (
     <>
-      <header>
-        <div className="nb px-4 md:px-8 lg:px-12 max-w-none">
-          <Link
-            className="lg shrink-0"
-            href="/"
-            onClick={(e) => handleNavClick(e, "/")}
-          >
-            <img
-              src="/images/logo.png"
-              alt="Mahkota Drive"
-              className="h-[34px] w-[34px] object-contain"
-            />
-            <span>
-              <b className="text-[1.2rem]">
-                Mahkota<i>Drive</i>
-              </b>
-              <small className="text-[0.5rem]">RENTAL ARMADA</small>
-            </span>
+      <header className={scrolled ? "is-scrolled" : undefined}>
+        <div className="nb">
+          <Link className="lg" href="/" onClick={(e) => handleNavClick(e, "/")}>
+            <img src="/images/logo.png" alt="" className="lg-img" />
+            <b>
+              {brandFirst}
+              {brandAccent && (
+                <>
+                  {" "}
+                  <i>{brandAccent}</i>
+                </>
+              )}
+            </b>
           </Link>
 
           <nav aria-label="Navigasi utama">
@@ -168,12 +193,12 @@ export default function Navbar() {
           </nav>
 
           <Link
-            className="btn by sm text-white shrink-0"
+            className="nb-cta"
             href="#kontak"
             onClick={(e) => handleNavClick(e, "#kontak")}
           >
-            Daftar Sekarang{" "}
-            <span className="ms">
+            {ctaLabel}
+            <span className="ar">
               <HugeiconsIcon icon={ArrowRight01Icon} size="1em" />
             </span>
           </Link>
@@ -185,37 +210,37 @@ export default function Navbar() {
             aria-controls="mobile-menu"
             onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
           >
-            <span className="ms text-[30px]">
-              <HugeiconsIcon
-                icon={mobileMenuOpen ? Cancel01Icon : Menu01Icon}
-                size="1em"
-              />
-            </span>
+            <HugeiconsIcon
+              icon={mobileMenuOpen ? Cancel01Icon : Menu01Icon}
+              size={22}
+            />
           </button>
         </div>
       </header>
 
       <div id="mobile-menu" className={`mm ${mobileMenuOpen ? "open" : ""}`}>
-        {NAV_ITEMS.map((item) => (
-          <Link
-            key={item.id}
-            href={item.href}
-            onClick={(e) => handleNavClick(e, item.href)}
-            className={activeId === item.id ? "text-y" : ""}
-          >
-            {item.id === "bergabung" ? "Cara Bergabung" : item.label}{" "}
-            <span className="ms">
-              <HugeiconsIcon icon={ArrowUpRight01Icon} size="1em" />
-            </span>
-          </Link>
-        ))}
+        <div className="mm-links">
+          {NAV_ITEMS.map((item) => (
+            <Link
+              key={item.id}
+              href={item.href}
+              onClick={(e) => handleNavClick(e, item.href)}
+              className={activeId === item.id ? "on" : ""}
+            >
+              {item.id === "bergabung" ? "Cara Bergabung" : item.label}{" "}
+              <span className="ms">
+                <HugeiconsIcon icon={ArrowUpRight01Icon} size="1em" />
+              </span>
+            </Link>
+          ))}
+        </div>
         <Link
-          className="btn by text-white"
+          className="nb-cta"
           href="#kontak"
           onClick={(e) => handleNavClick(e, "#kontak")}
         >
-          Daftar Sekarang{" "}
-          <span className="ms">
+          {ctaLabel}
+          <span className="ar">
             <HugeiconsIcon icon={ArrowRight01Icon} size="1em" />
           </span>
         </Link>

@@ -1,7 +1,7 @@
 import { MetadataRoute } from "next";
 
 export default function sitemap(): MetadataRoute.Sitemap {
-  const baseUrl = "https://mahkotadrive.com"; // Ganti dengan domain asli
+  const baseUrl = "https://mahkotadrive.com";
 
   return [
     {

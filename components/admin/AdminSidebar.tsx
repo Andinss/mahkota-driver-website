@@ -5,24 +5,29 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import type { IconSvgElement } from "@hugeicons/react";
 import {
-  Analytics01Icon,
   ArrowDown01Icon,
   Call02Icon,
   Car01Icon,
   File01Icon,
-  Files01Icon,
-  Home01Icon,
   HelpCircleIcon,
+  Home01Icon,
   LegalDocument01Icon,
   SecurityCheckIcon,
-  KeyIcon,
   Logout02Icon,
   Megaphone01Icon,
+  Settings02Icon,
   StarSquareIcon,
   TaskDone01Icon,
   ToolsIcon,
 } from "@hugeicons/core-free-icons";
-import { isTabKey, tabHref, type TabKey } from "@/lib/admin-navigation";
+import {
+  GROUP_BERANDA,
+  GROUP_HALAMAN,
+  GROUP_SITUS,
+  isTabKey,
+  tabHref,
+  type TabKey,
+} from "@/lib/admin-navigation";
 import Ico from "./Ico";
 
 export type { TabKey } from "@/lib/admin-navigation";
@@ -33,33 +38,33 @@ interface TabDef {
   icon: IconSvgElement;
 }
 
-/** Urutan menu mengikuti urutan section di beranda, dari atas ke bawah. */
-const GROUPS: { label: string; icon: IconSvgElement; tabs: TabDef[] }[] = [
+/** Satu menu = satu fitur. Beranda urut sesuai section di landing page. */
+const GROUPS: { label: string; tabs: TabDef[] }[] = [
   {
-    label: "Beranda",
-    icon: Home01Icon,
+    label: GROUP_BERANDA,
     tabs: [
       { key: "hero", label: "Hero", icon: Megaphone01Icon },
-      {
-        key: "statistics",
-        label: "Tentang & statistik",
-        icon: Analytics01Icon,
-      },
-      { key: "services", label: "Layanan & keunggulan", icon: ToolsIcon },
+      { key: "home-about", label: "Tentang Kami", icon: Home01Icon },
+      { key: "services", label: "Layanan & Keunggulan", icon: ToolsIcon },
       { key: "fleet", label: "Armada", icon: Car01Icon },
       { key: "testimonials", label: "Testimoni", icon: StarSquareIcon },
-      { key: "registration", label: "Cara bergabung", icon: TaskDone01Icon },
-      { key: "contact", label: "Kontak", icon: Call02Icon },
+      { key: "registration", label: "Cara Bergabung", icon: TaskDone01Icon },
+      { key: "home-contact", label: "Kontak", icon: Call02Icon },
     ],
   },
   {
-    label: "Halaman lain",
-    icon: Files01Icon,
+    label: GROUP_HALAMAN,
     tabs: [
-      { key: "about", label: "Halaman Tentang", icon: File01Icon },
+      { key: "about", label: "Tentang Kami", icon: File01Icon },
       { key: "faq", label: "FAQ", icon: HelpCircleIcon },
-      { key: "terms", label: "Syarat & ketentuan", icon: LegalDocument01Icon },
-      { key: "privacy", label: "Kebijakan privasi", icon: SecurityCheckIcon },
+      { key: "terms", label: "Syarat & Ketentuan", icon: LegalDocument01Icon },
+      { key: "privacy", label: "Kebijakan Privasi", icon: SecurityCheckIcon },
+    ],
+  },
+  {
+    label: GROUP_SITUS,
+    tabs: [
+      { key: "contact", label: "Kontak & Media Sosial", icon: Settings02Icon },
     ],
   },
 ];
@@ -80,7 +85,6 @@ const NAV_SCROLL =
 
 interface SidebarProps {
   onLogout: () => void;
-  onOpenPassword: () => void;
   isLoggingOut: boolean;
   /** Jumlah item per menu, ditampilkan sebagai lencana kecil. */
   counts?: Partial<Record<TabKey, number>>;
@@ -91,7 +95,6 @@ interface SidebarProps {
 
 export default function AdminSidebar({
   onLogout,
-  onOpenPassword,
   isLoggingOut,
   counts,
   open,
@@ -139,18 +142,12 @@ export default function AdminSidebar({
       >
         <div className="a-brand">
           <img src="/images/logo.png" alt="" />
-          <div>
-            <b>
-              Mahkota<span>Drive</span>
-            </b>
-            <span className="a-ey">PANEL ADMIN</span>
-          </div>
+          <b>
+            Mahkota <span>Drive</span>
+          </b>
         </div>
 
-        <nav
-          className={`a-nav ${NAV_SCROLL}`}
-          aria-label="Tab navigasi admin"
-        >
+        <nav className={`a-nav ${NAV_SCROLL}`} aria-label="Tab navigasi admin">
           {GROUPS.map((group, gi) => {
             const isOpen = openGroups.includes(group.label);
             const panelId = `nav-group-${gi}`;
@@ -164,10 +161,8 @@ export default function AdminSidebar({
                   aria-controls={panelId}
                   onClick={() => toggleGroup(group.label)}
                 >
-                  <span className="a-gi">
-                    <Ico icon={group.icon} />
-                  </span>
                   <span className="a-gl">{group.label}</span>
+                  <span className="a-gc">{group.tabs.length}</span>
                   <Ico icon={ArrowDown01Icon} className="a-chev" />
                 </button>
                 <div
@@ -206,10 +201,6 @@ export default function AdminSidebar({
         </nav>
 
         <div className="a-side-foot">
-          <button type="button" className="a-nav-item" onClick={onOpenPassword}>
-            <Ico icon={KeyIcon} />
-            Ubah password
-          </button>
           <button
             type="button"
             className="a-nav-item a-out"
