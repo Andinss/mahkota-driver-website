@@ -31,12 +31,6 @@ export default function KontakTab({ data, onSave }: KontakTabProps) {
     instagram: data.socialMedia.instagram ?? "",
     facebook: data.socialMedia.facebook ?? "",
     mapsUrl: data.homeSectionSettings?.mapsUrl ?? "",
-    eyebrow: data.homeSectionSettings?.contact?.eyebrow ?? "Hubungi Kami",
-    title: data.homeSectionSettings?.contact?.title ?? "Kontak",
-    titleHighlight: data.homeSectionSettings?.contact?.titleHighlight ?? "Kami",
-    description:
-      data.homeSectionSettings?.contact?.description ??
-      "Ada pertanyaan soal armada, skema sewa, atau proses bergabung? Tim Mahkota Drive siap membantu Anda.",
   };
 
   const [form, setForm] = useState(initial);
@@ -66,10 +60,6 @@ export default function KontakTab({ data, onSave }: KontakTabProps) {
         instagram: form.instagram.trim(),
         facebook: form.facebook.trim(),
         mapsUrl: form.mapsUrl.trim(),
-        eyebrow: form.eyebrow.trim(),
-        title: form.title.trim(),
-        titleHighlight: form.titleHighlight.trim(),
-        description: form.description.trim(),
       };
 
       await onSave({
@@ -104,79 +94,15 @@ export default function KontakTab({ data, onSave }: KontakTabProps) {
   return (
     <form onSubmit={handleSubmit}>
       <PageHeader
-        title="Kontak & media sosial"
-        description="Atur informasi kontak dan tampilan bagian Kontak di halaman beranda."
+        title="Kontak & Media Sosial"
+        description="Data kontak bisnis yang dipakai di seluruh website: section Kontak, footer, tombol WhatsApp, dan mesin pencari."
       />
 
       <section className="a-card">
         <SectionHead
           icon={Call02Icon}
-          title="Tampilan section Kontak"
-          description="Atur eyebrow, judul, teks sorotan, dan deskripsi yang tampil di halaman beranda."
-        />
-
-        <div className="a-field">
-          <label htmlFor="k-eyebrow">
-            Eyebrow <span className="a-opt">Opsional</span>
-          </label>
-          <input
-            id="k-eyebrow"
-            className="a-input"
-            type="text"
-            value={form.eyebrow}
-            onChange={(e) => set("eyebrow", e.target.value)}
-            maxLength={80}
-          />
-        </div>
-
-        <div className="a-row2">
-          <div className="a-field">
-            <label htmlFor="k-title">Judul</label>
-            <input
-              id="k-title"
-              className="a-input"
-              type="text"
-              value={form.title}
-              onChange={(e) => set("title", e.target.value)}
-              maxLength={150}
-            />
-          </div>
-
-          <div className="a-field">
-            <label htmlFor="k-highlight">
-              Teks sorotan judul <span className="a-opt">Opsional</span>
-            </label>
-            <input
-              id="k-highlight"
-              className="a-input"
-              type="text"
-              value={form.titleHighlight}
-              onChange={(e) => set("titleHighlight", e.target.value)}
-              maxLength={100}
-            />
-          </div>
-        </div>
-
-        <div className="a-field">
-          <label htmlFor="k-description">
-            Deskripsi <span className="a-opt">Opsional</span>
-          </label>
-          <textarea
-            id="k-description"
-            className="a-input"
-            rows={3}
-            value={form.description}
-            onChange={(e) => set("description", e.target.value)}
-            maxLength={500}
-          />
-        </div>
-      </section>
-
-      <section className="a-card">
-        <SectionHead
-          icon={Call02Icon}
-          title="Kontak & media sosial"
-          description="Dipakai di footer, tombol WhatsApp, dan data bisnis untuk mesin pencari."
+          title="Informasi kontak"
+          description="WhatsApp, telepon, alamat, lokasi Google Maps, dan deskripsi footer."
         />
 
         <div className="a-row2">

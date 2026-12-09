@@ -8,11 +8,18 @@ import {
   Edit02Icon,
   InformationCircleIcon,
 } from "@hugeicons/core-free-icons";
-import { ServicesData, Service, Advantage } from "@/types/content";
+import type {
+  Advantage,
+  ContactData,
+  SectionCopy,
+  Service,
+  ServicesData,
+} from "@/types/content";
 import { iconAt, ADVANTAGE_ICONS, SERVICE_ICONS } from "@/lib/content-icons";
 import Toast, { ToastType } from "./Toast";
 import ConfirmDialog from "./ConfirmDialog";
 import PageHeader from "./PageHeader";
+import SectionCopyCard from "./SectionCopyCard";
 import Modal from "./Modal";
 import Ico from "./Ico";
 import Icon from "@/components/ui/Icon";
@@ -20,7 +27,28 @@ import Icon from "@/components/ui/Icon";
 interface ServicesTabProps {
   data: ServicesData;
   onSave: (data: ServicesData) => Promise<void>;
+  /** Teks section Layanan dan Keunggulan disimpan di data contact. */
+  contact: ContactData;
+  onSaveContact: (data: ContactData) => Promise<void>;
 }
+
+const SERVICES_COPY: SectionCopy = {
+  title: "Layanan",
+  titleHighlight: "Kami",
+  description: "Pilih skema sewa yang paling pas dengan ritme kerja Anda.",
+  ctaLabel: "Pilih skema ini",
+  ctaHref: "#kontak",
+};
+
+const ADVANTAGES_COPY: SectionCopy = {
+  eyebrow: "Keunggulan",
+  title: "Kenapa Memilih",
+  titleHighlight: "Mahkota Drive?",
+  description:
+    "Beberapa alasan ratusan mitra driver mempercayakan armada mereka kepada kami.",
+  ctaLabel: "Daftar Sekarang",
+  ctaHref: "#kontak",
+};
 
 /** Layanan memakai `name`, keunggulan memakai `title`; form disatukan. */
 interface ItemForm {
@@ -58,7 +86,12 @@ const KIND: Record<
   },
 };
 
-export default function ServicesTab({ data, onSave }: ServicesTabProps) {
+export default function ServicesTab({
+  data,
+  onSave,
+  contact,
+  onSaveContact,
+}: ServicesTabProps) {
   const [services, setServices] = useState<Service[]>(data.services);
   const [advantages, setAdvantages] = useState<Advantage[]>(data.advantages);
   const [saving, setSaving] = useState(false);
@@ -257,8 +290,8 @@ export default function ServicesTab({ data, onSave }: ServicesTabProps) {
   return (
     <div>
       <PageHeader
-        title="Layanan & keunggulan"
-        description="Atur skema sewa dan alasan driver memilih Mahkota Drive."
+        title="Layanan & Keunggulan"
+        description="Section Layanan dan Keunggulan di beranda: skema sewa dan alasan driver memilih Mahkota Drive."
       />
 
       <div className="a-sub-head">
@@ -298,6 +331,32 @@ export default function ServicesTab({ data, onSave }: ServicesTabProps) {
           </button>
         </div>
       </div>
+
+      {activeSubTab === "layanan" && (
+        <SectionCopyCard
+          sectionKey="services"
+          heading="Teks section Layanan"
+          hint="Judul, deskripsi, dan tombol pada section Layanan di beranda."
+          defaults={SERVICES_COPY}
+          showCtaLabel
+          showCtaHref
+          contact={contact}
+          onSaveContact={onSaveContact}
+        />
+      )}
+
+      {activeSubTab === "keunggulan" && (
+        <SectionCopyCard
+          sectionKey="advantages"
+          heading="Teks section Keunggulan"
+          hint="Judul, deskripsi, dan tombol pada section Keunggulan di beranda."
+          defaults={ADVANTAGES_COPY}
+          showCtaLabel
+          showCtaHref
+          contact={contact}
+          onSaveContact={onSaveContact}
+        />
+      )}
 
       {activeSubTab === "layanan" && (
         <div className="a-grid a-g3">

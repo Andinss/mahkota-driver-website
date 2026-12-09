@@ -349,7 +349,7 @@ export default function HeroTab({ data, onSave }: HeroTabProps) {
     <form onSubmit={handleSubmit}>
       <PageHeader
         title="Hero"
-        description="Kelola slide, tombol CTA, dan keunggulan yang tampil di bagian paling atas beranda."
+        description="Bagian paling atas beranda: slide, tombol CTA, dan tiga keunggulan."
       />
 
       {/* NAVIGASI 3 TAB */}

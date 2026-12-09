@@ -7,9 +7,20 @@ import {
   Call02Icon,
   WhatsappIcon,
 } from "@hugeicons/core-free-icons";
-import type { ContactData } from "@/types/content";
+import type { ContactData, SiteSettings } from "@/types/content";
+import { SITE_DEFAULTS } from "@/lib/site-settings";
 
-export default function Footer({ contact }: { contact: ContactData }) {
+export default function Footer({
+  contact,
+  site = SITE_DEFAULTS,
+}: {
+  contact: ContactData;
+  site?: Required<SiteSettings>;
+}) {
+  // Di footer nama brand ditulis rapat: "Mahkota" + "Drive" (emas).
+  const [brandFirst, ...brandRest] = site.brandName.split(" ");
+  const brandAccent = brandRest.join("");
+
   return (
     <footer className="bg-navy text-[#a9b4c6] pt-16 pb-10">
       <div className="w">
@@ -19,15 +30,16 @@ export default function Footer({ contact }: { contact: ContactData }) {
             <div className="flex items-center gap-3 mb-4">
               <img
                 src="/images/logo.png"
-                alt="Mahkota Drive"
+                alt={site.brandName}
                 className="h-10 w-10 object-contain"
               />
               <div>
                 <b className="block text-white text-xl font-extrabold tracking-tight">
-                  Mahkota<span className="text-y">Drive</span>
+                  {brandFirst}
+                  {brandAccent && <span className="text-y">{brandAccent}</span>}
                 </b>
                 <small className="text-[0.6rem] tracking-[0.25em] text-[#a9b4c6]">
-                  RENTAL ARMADA
+                  {site.tagline}
                 </small>
               </div>
             </div>
@@ -36,7 +48,7 @@ export default function Footer({ contact }: { contact: ContactData }) {
                 "Mitra perjalanan driver online terpercaya. Sewa armada harian, mingguan, atau bulanan dengan perawatan ditanggung."}
             </p>
             <div className="text-xs text-[#a9b4c6]/70 font-medium">
-              By PT Mahkota Nusantara Raya
+              By {site.legalName}
             </div>
           </div>
 
@@ -87,7 +99,7 @@ export default function Footer({ contact }: { contact: ContactData }) {
               Ikuti Kami
             </h3>
             <p className="text-sm mb-4">
-              Dapatkan info promo dan armada terbaru.
+              {site.footerFollowText}
             </p>
             <div className="flex gap-3">
               {contact.socialMedia.instagram && (
@@ -95,7 +107,7 @@ export default function Footer({ contact }: { contact: ContactData }) {
                   href={contact.socialMedia.instagram}
                   target="_blank"
                   rel="noopener noreferrer"
-                  aria-label="Instagram Mahkota Drive"
+                  aria-label={`Instagram ${site.brandName}`}
                   className="h-11 w-11 rounded-full bg-white/5 border border-white/10 flex items-center justify-center text-[#a9b4c6] hover:bg-y hover:text-navy hover:border-y transition-all duration-200"
                 >
                   <span className="ms text-[22px]">
@@ -108,7 +120,7 @@ export default function Footer({ contact }: { contact: ContactData }) {
                   href={contact.socialMedia.facebook}
                   target="_blank"
                   rel="noopener noreferrer"
-                  aria-label="Facebook Mahkota Drive"
+                  aria-label={`Facebook ${site.brandName}`}
                   className="h-11 w-11 rounded-full bg-white/5 border border-white/10 flex items-center justify-center text-[#a9b4c6] hover:bg-y hover:text-navy hover:border-y transition-all duration-200"
                 >
                   <span className="ms text-[22px]">
@@ -123,7 +135,7 @@ export default function Footer({ contact }: { contact: ContactData }) {
         {/* Divider */}
         <div className="border-t border-white/10 pt-8 flex flex-col md:flex-row items-center justify-between gap-4 text-sm">
           <p className="text-[#a9b4c6]">
-            © {new Date().getFullYear()} Mahkota Drive. All rights reserved.
+            © {new Date().getFullYear()} {site.brandName}. All rights reserved.
           </p>
           <div className="flex gap-4 text-[#a9b4c6]">
             <Link href="/faq" className="hover:text-y transition-colors">

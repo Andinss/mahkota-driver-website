@@ -9,6 +9,8 @@ export default function ServicesPage() {
     <ServicesTab
       data={content.services}
       onSave={(d) => save("services", d)}
+      contact={content.contact}
+      onSaveContact={(d) => save("contact", d)}
     />
   );
 }

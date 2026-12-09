@@ -9,6 +9,8 @@ export default function TestimonialsPage() {
     <TestimonialsTab
       data={content.testimonials}
       onSave={(d) => save("testimonials", d)}
+      contact={content.contact}
+      onSaveContact={(d) => save("contact", d)}
     />
   );
 }

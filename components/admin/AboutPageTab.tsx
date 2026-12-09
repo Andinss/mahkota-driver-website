@@ -5,7 +5,6 @@ import { File01Icon, SparklesIcon } from "@hugeicons/core-free-icons";
 import type { ContactData } from "@/types/content";
 
 import Toast, { ToastType } from "./Toast";
-import PhotoUpload from "./PhotoUpload";
 import PageHeader from "./PageHeader";
 import SectionHead from "./SectionHead";
 import SaveBar from "./SaveBar";
@@ -33,19 +32,13 @@ const DEFAULT_COMMITMENTS: Commitment[] = [
 ];
 
 interface AboutFormState {
-  homeAboutText: string;
-  homeAboutPoints: string;
   aboutParagraphs: string;
-  heroImageUrl: string;
   commitments: Commitment[];
 }
 
 function createInitialState(data: ContactData): AboutFormState {
   return {
-    homeAboutText: data.homeAboutText ?? "",
-    homeAboutPoints: data.homeAboutPoints?.join("\n") ?? "",
     aboutParagraphs: data.aboutParagraphs?.join("\n\n") ?? "",
-    heroImageUrl: data.heroImageUrl ?? "",
 
     // Jika database kosong, tampilkan tiga komitmen awal.
     commitments:
@@ -58,17 +51,9 @@ function createInitialState(data: ContactData): AboutFormState {
 export default function AboutPageTab({ data, onSave }: AboutPageTabProps) {
   const initial = createInitialState(data);
 
-  const [homeAboutText, setHomeAboutText] = useState(initial.homeAboutText);
-
-  const [homeAboutPoints, setHomeAboutPoints] = useState(
-    initial.homeAboutPoints,
-  );
-
   const [aboutParagraphs, setAboutParagraphs] = useState(
     initial.aboutParagraphs,
   );
-
-  const [heroImageUrl, setHeroImageUrl] = useState(initial.heroImageUrl);
 
   const [commitments, setCommitments] = useState<Commitment[]>(
     initial.commitments,
@@ -84,10 +69,7 @@ export default function AboutPageTab({ data, onSave }: AboutPageTabProps) {
   } | null>(null);
 
   const currentState: AboutFormState = {
-    homeAboutText,
-    homeAboutPoints,
     aboutParagraphs,
-    heroImageUrl,
     commitments,
   };
 
@@ -107,21 +89,11 @@ export default function AboutPageTab({ data, onSave }: AboutPageTabProps) {
     setSaving(true);
 
     const cleanedState: AboutFormState = {
-      homeAboutText: homeAboutText.trim(),
-
-      homeAboutPoints: homeAboutPoints
-        .split("\n")
-        .map((point) => point.trim())
-        .filter(Boolean)
-        .join("\n"),
-
       aboutParagraphs: aboutParagraphs
         .split("\n\n")
         .map((paragraph) => paragraph.trim())
         .filter(Boolean)
         .join("\n\n"),
-
-      heroImageUrl: heroImageUrl.trim(),
 
       commitments: commitments.map((item) => ({
         title: item.title.trim(),
@@ -147,31 +119,20 @@ export default function AboutPageTab({ data, onSave }: AboutPageTabProps) {
       await onSave({
         ...data,
 
-        homeAboutText: cleanedState.homeAboutText,
-
-        homeAboutPoints: cleanedState.homeAboutPoints
-          .split("\n")
-          .filter(Boolean),
-
         aboutParagraphs: cleanedState.aboutParagraphs
           .split("\n\n")
           .filter(Boolean),
 
-        heroImageUrl: cleanedState.heroImageUrl || undefined,
-
         commitments: cleanedCommitments,
       });
 
-      setHomeAboutText(cleanedState.homeAboutText);
-      setHomeAboutPoints(cleanedState.homeAboutPoints);
       setAboutParagraphs(cleanedState.aboutParagraphs);
-      setHeroImageUrl(cleanedState.heroImageUrl);
       setCommitments(cleanedCommitments);
 
       setBaseline(JSON.stringify(cleanedState));
 
       setToast({
-        message: "Konten Tentang Kami berhasil disimpan.",
+        message: "Halaman Tentang Kami disimpan.",
         type: "success",
       });
     } catch (error) {
@@ -195,77 +156,17 @@ export default function AboutPageTab({ data, onSave }: AboutPageTabProps) {
   return (
     <form onSubmit={handleSubmit}>
       <PageHeader
-        title="Halaman Tentang"
-        description="Kelola konten Tentang Kami yang tampil di landing page dan halaman /about."
+        title="Tentang Kami"
+        description="Isi halaman /about: cerita perusahaan dan tiga komitmen. Teks, gambar, dan statistik di beranda diatur di Beranda › Tentang Kami."
       />
 
       <div className="a-gen">
-        {/* BAGIAN 1: TENTANG KAMI DI BERANDA */}
-        <section className="a-card">
-          <SectionHead
-            icon={File01Icon}
-            title="Tentang Kami di Beranda"
-            description="Konten yang tampil pada section Tentang Kami di landing page."
-          />
-
-          <div className="a-field">
-            <label htmlFor="home-about-text">Deskripsi Tentang Kami</label>
-
-            <textarea
-              id="home-about-text"
-              className="a-input a-ta"
-              rows={5}
-              maxLength={1000}
-              value={homeAboutText}
-              onChange={(event) => setHomeAboutText(event.target.value)}
-              placeholder="Ceritakan secara singkat tentang Mahkota Drive..."
-            />
-
-            <span className="a-opt">
-              Deskripsi singkat yang tampil di beranda.
-            </span>
-          </div>
-
-          <div className="a-field">
-            <label htmlFor="home-about-points">
-              Poin Keunggulan Tentang Kami
-            </label>
-
-            <textarea
-              id="home-about-points"
-              className="a-input a-ta"
-              rows={5}
-              maxLength={1000}
-              value={homeAboutPoints}
-              onChange={(event) => setHomeAboutPoints(event.target.value)}
-              placeholder={
-                "Armada Prima\nLayanan Siaga 24/7\nSkema Setoran Ringan"
-              }
-            />
-
-            <span className="a-opt">
-              Satu poin untuk setiap baris. Setiap baris akan menjadi satu poin
-              keunggulan di landing page.
-            </span>
-          </div>
-
-          <PhotoUpload
-            value={heroImageUrl}
-            onChange={setHeroImageUrl}
-            category="services"
-            label="Gambar Tentang Kami"
-            hint="Gambar ini digunakan di landing page dan halaman /about. Maksimal 5 MB."
-            contain
-            wide
-          />
-        </section>
-
         {/* BAGIAN 2: CERITA PERUSAHAAN */}
         <section className="a-card">
           <SectionHead
             icon={File01Icon}
-            title="Cerita Perusahaan"
-            description="Paragraf yang tampil pada halaman /about."
+            title="Cerita perusahaan"
+            description="Paragraf cerita di halaman /about."
           />
 
           <div className="a-field">
@@ -293,7 +194,7 @@ export default function AboutPageTab({ data, onSave }: AboutPageTabProps) {
         <section className="a-card">
           <SectionHead
             icon={SparklesIcon}
-            title="Komitmen Kami"
+            title="Komitmen"
             description="Tiga janji utama perusahaan yang tampil pada halaman /about."
           />
 

@@ -9,7 +9,7 @@ export default function TermsPage() {
     <LegalTab
       data={content.terms}
       onSave={(d) => save("terms", d)}
-      title="Syarat & ketentuan"
+      title="Syarat & Ketentuan"
       href="/syarat-ketentuan"
       idPrefix="term"
     />
