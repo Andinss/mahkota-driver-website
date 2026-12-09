@@ -9,7 +9,7 @@ export default function PrivacyPage() {
     <LegalTab
       data={content.privacy}
       onSave={(d) => save("privacy", d)}
-      title="Kebijakan privasi"
+      title="Kebijakan Privasi"
       href="/privasi"
       idPrefix="priv"
     />

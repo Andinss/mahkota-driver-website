@@ -1,32 +1,35 @@
-/** Navigasi panel admin: satu sumber untuk kunci tab, URL, dan judul. */
+/** Navigasi panel admin: satu sumber untuk kunci tab, URL, judul, dan grup. */
 
 export type TabKey =
+  // Beranda (landing page), urut dari atas ke bawah
   | "hero"
-  | "statistics"
+  | "home-about"
   | "services"
   | "fleet"
   | "testimonials"
   | "registration"
-  | "contact"
+  | "home-contact"
+  // Halaman terpisah
   | "about"
   | "faq"
   | "terms"
   | "privacy"
-  | "site";
+  // Pengaturan situs
+  | "contact";
 
 export const TAB_KEYS: readonly TabKey[] = [
   "hero",
-  "statistics",
+  "home-about",
   "services",
   "fleet",
   "testimonials",
   "registration",
-  "contact",
+  "home-contact",
   "about",
   "faq",
   "terms",
   "privacy",
-  "site",
+  "contact",
 ];
 
 export function isTabKey(value: string | undefined): value is TabKey {
@@ -41,31 +44,35 @@ export function tabHref(tab: TabKey): string {
 /** Judul halaman untuk breadcrumb di topbar. */
 export const TAB_TITLES: Record<TabKey, string> = {
   hero: "Hero",
-  statistics: "Tentang & statistik",
-  services: "Layanan & keunggulan",
+  "home-about": "Tentang Kami",
+  services: "Layanan & Keunggulan",
   fleet: "Armada",
   testimonials: "Testimoni",
-  registration: "Cara bergabung",
-  contact: "Kontak",
-  about: "Halaman Tentang",
+  registration: "Cara Bergabung",
+  "home-contact": "Kontak",
+  about: "Tentang Kami",
   faq: "FAQ",
-  terms: "Syarat & ketentuan",
-  privacy: "Kebijakan privasi",
-  site: "Pengaturan situs",
+  terms: "Syarat & Ketentuan",
+  privacy: "Kebijakan Privasi",
+  contact: "Kontak & Media Sosial",
 };
+
+export const GROUP_BERANDA = "Beranda (Landing Page)";
+export const GROUP_HALAMAN = "Halaman Lain";
+export const GROUP_SITUS = "Pengaturan Situs";
 
 /** Kelompok menu, dipakai di breadcrumb. */
 export const TAB_GROUP: Record<TabKey, string> = {
-  hero: "Beranda",
-  statistics: "Beranda",
-  services: "Beranda",
-  fleet: "Beranda",
-  testimonials: "Beranda",
-  registration: "Beranda",
-  contact: "Beranda",
-  about: "Halaman lain",
-  faq: "Halaman lain",
-  terms: "Halaman lain",
-  privacy: "Halaman lain",
-  site: "Pengaturan",
+  hero: GROUP_BERANDA,
+  "home-about": GROUP_BERANDA,
+  services: GROUP_BERANDA,
+  fleet: GROUP_BERANDA,
+  testimonials: GROUP_BERANDA,
+  registration: GROUP_BERANDA,
+  "home-contact": GROUP_BERANDA,
+  about: GROUP_HALAMAN,
+  faq: GROUP_HALAMAN,
+  terms: GROUP_HALAMAN,
+  privacy: GROUP_HALAMAN,
+  contact: GROUP_SITUS,
 };

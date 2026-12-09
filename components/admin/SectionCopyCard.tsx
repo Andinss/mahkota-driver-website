@@ -1,146 +1,128 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
+import type { IconSvgElement } from "@hugeicons/react";
 import { Settings02Icon } from "@hugeicons/core-free-icons";
-import type { ContactData, SectionCopy } from "@/types/content";
+import type {
+  ContactData,
+  HomeSectionSettings,
+  SectionCopy,
+} from "@/types/content";
+
 import Toast, { ToastType } from "./Toast";
 import SectionHead from "./SectionHead";
 
-export type CopySectionKey =
-  | "services"
-  | "advantages"
-  | "fleet"
-  | "testimonials";
+type SectionKey = Exclude<keyof HomeSectionSettings, "mapsUrl">;
 
 interface SectionCopyCardProps {
-  /** Kunci di contact.homeSectionSettings. */
-  sectionKey: CopySectionKey;
-  /** Judul kartu di admin. */
-  heading: string;
-  /** Penjelasan singkat di bawah judul kartu. */
-  hint: string;
-  /** Teks bawaan website (dipakai jika kolom dikosongkan). */
+  /** Section beranda yang teksnya diatur. */
+  sectionKey: SectionKey;
+  /** Nilai bawaan, sama dengan yang dipakai landing page. */
   defaults: SectionCopy;
-  /** Tampilkan kolom teks tombol. */
-  showCtaLabel?: boolean;
-  /** Tampilkan kolom tautan tombol. */
-  showCtaHref?: boolean;
   contact: ContactData;
   onSaveContact: (data: ContactData) => Promise<void>;
+  /** Judul kartu. */
+  heading?: string;
+  /** Penjelasan singkat di bawah judul kartu. */
+  hint?: string;
+  /** Alias lama dari `hint`. */
+  description?: string;
+  icon?: IconSvgElement;
+  /** Tampilkan field label tombol CTA. */
+  showCtaLabel?: boolean;
+  /** Tampilkan field tautan tombol CTA. */
+  showCtaHref?: boolean;
+  /** Alias lama dari `showCtaLabel`. */
+  withCta?: boolean;
+  /** Prefix id field agar unik. Bawaan: sectionKey. */
+  idPrefix?: string;
 }
 
-interface CopyForm {
-  eyebrow: string;
-  title: string;
-  titleHighlight: string;
-  description: string;
-  ctaLabel: string;
-  ctaHref: string;
-}
-
-function toForm(saved: SectionCopy | undefined, defaults: SectionCopy): CopyForm {
-  return {
-    eyebrow: saved?.eyebrow ?? defaults.eyebrow ?? "",
-    title: saved?.title ?? defaults.title ?? "",
-    titleHighlight: saved?.titleHighlight ?? defaults.titleHighlight ?? "",
-    description: saved?.description ?? defaults.description ?? "",
-    ctaLabel: saved?.ctaLabel ?? defaults.ctaLabel ?? "",
-    ctaHref: saved?.ctaHref ?? defaults.ctaHref ?? "",
-  };
-}
-
-/** Sama dengan aturan di lib/validation.ts (safeHrefSchema). */
-function isSafeHref(value: string): boolean {
-  return (
-    value.startsWith("/") ||
-    /^https?:\/\//i.test(value) ||
-    /^tel:/i.test(value) ||
-    /^mailto:/i.test(value)
-  );
+function toCopy(
+  contact: ContactData,
+  key: SectionKey,
+  defaults: SectionCopy,
+): SectionCopy {
+  return { ...defaults, ...contact.homeSectionSettings?.[key] };
 }
 
 /**
- * Kartu untuk mengatur judul, deskripsi, dan tombol sebuah section beranda.
- * Menyimpan ke contact.homeSectionSettings[sectionKey] tanpa menyentuh
- * pengaturan section lain. Kolom yang dikosongkan memakai teks bawaan website.
+ * Kartu "Teks section": eyebrow, judul, teks sorotan, dan deskripsi yang tampil
+ * di atas sebuah section beranda. Disimpan di contact.homeSectionSettings.
+ * Punya tombol simpan sendiri karena datanya terpisah dari daftar item.
  */
 export default function SectionCopyCard({
   sectionKey,
-  heading,
-  hint,
   defaults,
-  showCtaLabel = false,
-  showCtaHref = false,
   contact,
   onSaveContact,
+  icon = Settings02Icon,
+  showCtaLabel,
+  showCtaHref = false,
+  withCta = false,
+  idPrefix,
+  heading = "Teks section",
+  hint,
+  description,
 }: SectionCopyCardProps) {
-  const initial = toForm(contact.homeSectionSettings?.[sectionKey], defaults);
-
-  const [form, setForm] = useState<CopyForm>(initial);
-  const [baseline, setBaseline] = useState(JSON.stringify(initial));
+  const ctaLabelOn = showCtaLabel ?? withCta;
+  const prefix = idPrefix ?? `${sectionKey}-copy`;
+  const subtitle =
+    hint ??
+    description ??
+    "Judul dan deskripsi yang tampil di atas section ini di beranda.";
+  const [copy, setCopy] = useState<SectionCopy>(() =>
+    toCopy(contact, sectionKey, defaults),
+  );
+  const [saved, setSaved] = useState(() =>
+    JSON.stringify(toCopy(contact, sectionKey, defaults)),
+  );
   const [saving, setSaving] = useState(false);
   const [toast, setToast] = useState<{
     message: string;
     type: ToastType;
   } | null>(null);
 
-  const dirty = JSON.stringify(form) !== baseline;
-  const idPrefix = `copy-${sectionKey}`;
+  const dirty = JSON.stringify(copy) !== saved;
 
-  function set<K extends keyof CopyForm>(key: K, value: CopyForm[K]) {
-    setForm((prev) => ({ ...prev, [key]: value }));
+  function update<K extends keyof SectionCopy>(key: K, value: string) {
+    setCopy((prev) => ({ ...prev, [key]: value }));
   }
 
   async function handleSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
 
-    const clean: CopyForm = {
-      eyebrow: form.eyebrow.trim(),
-      title: form.title.trim(),
-      titleHighlight: form.titleHighlight.trim(),
-      description: form.description.trim(),
-      ctaLabel: form.ctaLabel.trim(),
-      ctaHref: form.ctaHref.trim(),
-    };
-
-    if (!clean.title) {
+    if (!copy.title.trim()) {
       setToast({ message: "Judul section tidak boleh kosong.", type: "error" });
       return;
     }
 
-    if (showCtaHref && clean.ctaHref && !isSafeHref(clean.ctaHref)) {
-      setToast({
-        message:
-          "Tautan tombol harus diawali / (contoh: /#kontak), https://, tel: atau mailto:.",
-        type: "error",
-      });
-      return;
-    }
-
-    const payload: SectionCopy = {
-      title: clean.title,
-      titleHighlight: clean.titleHighlight,
-      description: clean.description,
-    };
-
-    if (clean.eyebrow) payload.eyebrow = clean.eyebrow;
-    if (showCtaLabel && clean.ctaLabel) payload.ctaLabel = clean.ctaLabel;
-    if (showCtaHref && clean.ctaHref) payload.ctaHref = clean.ctaHref;
-
     setSaving(true);
-
     try {
+      const clean: SectionCopy = {
+        eyebrow: copy.eyebrow?.trim() ?? "",
+        title: copy.title.trim(),
+        titleHighlight: copy.titleHighlight?.trim() ?? "",
+        description: copy.description.trim(),
+        ...(ctaLabelOn ? { ctaLabel: copy.ctaLabel?.trim() ?? "" } : {}),
+        ...(showCtaHref
+          ? { ctaHref: copy.ctaHref?.trim() ?? "" }
+          : copy.ctaHref
+            ? { ctaHref: copy.ctaHref } // tidak diedit di sini, jangan hilang
+            : {}),
+      };
+
       await onSaveContact({
         ...contact,
         homeSectionSettings: {
           ...contact.homeSectionSettings,
-          [sectionKey]: payload,
+          [sectionKey]: clean,
         },
       });
 
-      setForm(clean);
-      setBaseline(JSON.stringify(clean));
-      setToast({ message: "Tampilan section disimpan.", type: "success" });
+      setCopy(clean);
+      setSaved(JSON.stringify(clean));
+      setToast({ message: "Teks section disimpan.", type: "success" });
     } catch (err) {
       setToast({
         message: err instanceof Error ? err.message : "Gagal menyimpan.",
@@ -154,109 +136,98 @@ export default function SectionCopyCard({
   return (
     <form onSubmit={handleSubmit}>
       <section className="a-card" style={{ marginBottom: 32 }}>
-        <SectionHead icon={Settings02Icon} title={heading} description={hint} />
+        <SectionHead icon={icon} title={heading} description={subtitle} />
 
         <div className="a-field">
-          <label htmlFor={`${idPrefix}-eyebrow`}>
+          <label htmlFor={`${prefix}-eyebrow`}>
             Eyebrow <span className="a-opt">Opsional</span>
           </label>
           <input
-            id={`${idPrefix}-eyebrow`}
+            id={`${prefix}-eyebrow`}
             className="a-input"
             type="text"
             maxLength={80}
-            value={form.eyebrow}
-            onChange={(e) => set("eyebrow", e.target.value)}
+            value={copy.eyebrow ?? ""}
+            onChange={(e) => update("eyebrow", e.target.value)}
           />
         </div>
 
         <div className="a-row2">
           <div className="a-field">
-            <label htmlFor={`${idPrefix}-title`}>
-              Judul utama <span className="a-req">*</span>
+            <label htmlFor={`${prefix}-title`}>
+              Judul <span className="a-req">*</span>
             </label>
             <input
-              id={`${idPrefix}-title`}
+              id={`${prefix}-title`}
               className="a-input"
               type="text"
               maxLength={150}
-              value={form.title}
-              onChange={(e) => set("title", e.target.value)}
+              value={copy.title}
+              onChange={(e) => update("title", e.target.value)}
             />
           </div>
 
           <div className="a-field">
-            <label htmlFor={`${idPrefix}-highlight`}>
+            <label htmlFor={`${prefix}-highlight`}>
               Teks sorotan judul <span className="a-opt">Opsional</span>
             </label>
             <input
-              id={`${idPrefix}-highlight`}
+              id={`${prefix}-highlight`}
               className="a-input"
               type="text"
               maxLength={100}
-              value={form.titleHighlight}
-              onChange={(e) => set("titleHighlight", e.target.value)}
+              value={copy.titleHighlight ?? ""}
+              onChange={(e) => update("titleHighlight", e.target.value)}
             />
           </div>
         </div>
 
         <div className="a-field">
-          <label htmlFor={`${idPrefix}-description`}>
+          <label htmlFor={`${prefix}-description`}>
             Deskripsi <span className="a-opt">Opsional</span>
-            <span className="a-count">{form.description.length}/500</span>
+            <span className="a-count">{copy.description.length}/500</span>
           </label>
           <textarea
-            id={`${idPrefix}-description`}
+            id={`${prefix}-description`}
             className="a-input a-ta"
             rows={3}
             maxLength={500}
-            value={form.description}
-            onChange={(e) => set("description", e.target.value)}
+            value={copy.description}
+            onChange={(e) => update("description", e.target.value)}
           />
         </div>
 
-        {(showCtaLabel || showCtaHref) && (
+        {(ctaLabelOn || showCtaHref) && (
           <div className="a-row2">
-            {showCtaLabel && (
+            {ctaLabelOn && (
               <div className="a-field">
-                <label htmlFor={`${idPrefix}-cta-label`}>
-                  Teks tombol <span className="a-opt">Opsional</span>
-                </label>
+                <label htmlFor={`${prefix}-cta`}>Label tombol</label>
                 <input
-                  id={`${idPrefix}-cta-label`}
+                  id={`${prefix}-cta`}
                   className="a-input"
                   type="text"
                   maxLength={60}
-                  value={form.ctaLabel}
-                  onChange={(e) => set("ctaLabel", e.target.value)}
+                  value={copy.ctaLabel ?? ""}
+                  onChange={(e) => update("ctaLabel", e.target.value)}
                 />
               </div>
             )}
-
             {showCtaHref && (
               <div className="a-field">
-                <label htmlFor={`${idPrefix}-cta-href`}>
-                  Tautan tombol <span className="a-opt">Opsional</span>
-                </label>
+                <label htmlFor={`${prefix}-href`}>Tautan tombol</label>
                 <input
-                  id={`${idPrefix}-cta-href`}
+                  id={`${prefix}-href`}
                   className="a-input"
                   type="text"
-                  placeholder="/#kontak"
-                  value={form.ctaHref}
-                  onChange={(e) => set("ctaHref", e.target.value)}
+                  maxLength={300}
+                  placeholder="#kontak"
+                  value={copy.ctaHref ?? ""}
+                  onChange={(e) => update("ctaHref", e.target.value)}
                 />
-                <small>
-                  Contoh: /#kontak untuk ke bagian Kontak, atau https://…
-                </small>
               </div>
             )}
           </div>
         )}
-
-        <small style={{ display: "block", color: "var(--mu)" }}>
-          Kolom yang dikosongkan akan memakai teks bawaan website.
-        </small>
 
         <div
           style={{
@@ -280,7 +251,7 @@ export default function SectionCopyCard({
           >
             {dirty
               ? "Ada perubahan yang belum disimpan"
-              : "Pengaturan sudah tersimpan"}
+              : "Teks section sudah tersimpan"}
           </span>
 
           <button
@@ -288,7 +259,7 @@ export default function SectionCopyCard({
             className="a-btn a-bd"
             disabled={!dirty || saving}
           >
-            {saving ? "Menyimpan..." : "Simpan tampilan section"}
+            {saving ? "Menyimpan..." : "Simpan teks section"}
           </button>
         </div>
       </section>

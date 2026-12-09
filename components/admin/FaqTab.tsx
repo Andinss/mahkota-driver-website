@@ -134,7 +134,7 @@ export default function FaqTab({ data, onSave }: FaqTabProps) {
     <div>
       <PageHeader
         title="FAQ"
-        description="Pertanyaan umum di halaman /faq. Urutan di sini sama dengan urutan di website."
+        description="Isi halaman /faq. Urutan di sini sama dengan urutan di website."
       >
         <a
           href="/faq"

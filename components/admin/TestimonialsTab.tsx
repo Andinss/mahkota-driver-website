@@ -7,18 +7,35 @@ import {
   Edit02Icon,
   StarIcon,
 } from "@hugeicons/core-free-icons";
-import type { TestimonialsData, Testimonial } from "@/types/content";
+import type {
+  ContactData,
+  SectionCopy,
+  TestimonialsData,
+  Testimonial,
+} from "@/types/content";
 import Toast, { ToastType } from "./Toast";
 import ConfirmDialog from "./ConfirmDialog";
 import PhotoUpload from "./PhotoUpload";
 import PageHeader from "./PageHeader";
+import SectionHead from "./SectionHead";
+import SectionCopyCard from "./SectionCopyCard";
 import Modal from "./Modal";
 import Ico from "./Ico";
 
 interface TestimonialsTabProps {
   data: TestimonialsData;
   onSave: (data: TestimonialsData) => Promise<void>;
+  /** Teks section Testimoni disimpan di data contact. */
+  contact: ContactData;
+  onSaveContact: (data: ContactData) => Promise<void>;
 }
+
+const COPY_DEFAULTS: SectionCopy = {
+  title: "Kata",
+  titleHighlight: "Mitra Driver",
+  description:
+    "Cerita nyata dari mereka yang telah bergabung dan bertumbuh bersama kami.",
+};
 
 interface TestimonialForm {
   name: string;
@@ -58,6 +75,8 @@ function initials(name: string) {
 export default function TestimonialsTab({
   data,
   onSave,
+  contact,
+  onSaveContact,
 }: TestimonialsTabProps) {
   const [items, setItems] = useState<Testimonial[]>(() => getValidItems(data));
   const [editingId, setEditingId] = useState<string | null>(null);
@@ -191,26 +210,49 @@ export default function TestimonialsTab({
     <div>
       <PageHeader
         title="Testimoni"
-        description="Ulasan dari mitra driver yang tampil di beranda."
-      >
-        <span className="a-tag">
-          <b>{items.length}</b> testimoni
-        </span>
+        description="Section Testimoni di beranda: teks pengantar dan ulasan mitra driver."
+      />
 
-        <button
-          type="button"
-          className="a-btn a-bd"
-          onClick={handleAdd}
-          disabled={saving}
-        >
-          <Ico icon={Add01Icon} />
-          Tambah testimoni
-        </button>
-      </PageHeader>
+      <SectionCopyCard
+        sectionKey="testimonials"
+        defaults={COPY_DEFAULTS}
+        contact={contact}
+        onSaveContact={onSaveContact}
+        icon={StarIcon}
+        idPrefix="testi-copy"
+        description="Judul dan deskripsi di atas daftar testimoni."
+      />
+
+      <section className="a-card" style={{ marginBottom: 24 }}>
+      <div className="a-sec-bar" style={{ marginBottom: 20 }}>
+        <SectionHead
+          icon={StarIcon}
+          title="Daftar testimoni"
+          description="Tambah, ubah, atau hapus ulasan yang tampil di beranda."
+        />
+        <div className="a-sec-act">
+          <span className="a-tag">
+            <b>{items.length}</b> testimoni
+          </span>
+          <button
+            type="button"
+            className="a-btn a-bd a-sm"
+            onClick={handleAdd}
+            disabled={saving}
+          >
+            <Ico icon={Add01Icon} />
+            Tambah testimoni
+          </button>
+        </div>
+      </div>
 
       <div className="a-grid a-g3">
         {items.map((item) => (
-          <article key={item.id} className="a-card a-item a-testi">
+          <article
+            key={item.id}
+            className="a-card a-item a-testi"
+            style={{ background: "var(--bg)" }}
+          >
             <div className="a-testi-top">
               <div className="a-pic">
                 {item.photoUrl ? (
@@ -277,6 +319,8 @@ export default function TestimonialsTab({
           Belum ada testimoni. Silakan tambahkan testimoni pertama.
         </div>
       )}
+
+      </section>
 
       {showModal && (
         <Modal

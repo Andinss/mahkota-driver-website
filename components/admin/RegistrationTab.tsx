@@ -5,6 +5,7 @@ import {
   ArrowDown01Icon,
   ArrowUp01Icon,
   Edit02Icon,
+  ListViewIcon,
   Settings02Icon,
 } from "@hugeicons/core-free-icons";
 
@@ -214,16 +215,16 @@ export default function RegistrationTab({
   return (
     <div>
       <PageHeader
-        title="Cara bergabung"
-        description="Atur tampilan section dan langkah pendaftaran yang muncul di beranda."
+        title="Cara Bergabung"
+        description="Section Cara Bergabung di beranda: teks pengantar dan langkah-langkah pendaftaran."
       />
 
       <form onSubmit={handleCopySubmit}>
         <section className="a-card" style={{ marginBottom: 32 }}>
           <SectionHead
             icon={Settings02Icon}
-            title="Tampilan section Cara Bergabung"
-            description="Atur judul dan deskripsi pengantar yang tampil di landing page."
+            title="Teks pengantar"
+            description="Judul dan deskripsi di atas daftar langkah."
           />
 
           <div className="a-row2">
@@ -310,14 +311,18 @@ export default function RegistrationTab({
         </section>
       </form>
 
-      <PageHeader
-        title="Langkah pendaftaran"
-        description="Ubah judul dan penjelasan tiap langkah pendaftaran, atau geser urutannya."
-      >
-        <span className="a-tag">
-          <b>{steps.length}</b> langkah
-        </span>
-      </PageHeader>
+      <div className="a-sec-bar" style={{ marginBottom: 16 }}>
+        <SectionHead
+          icon={ListViewIcon}
+          title="Langkah pendaftaran"
+          description="Ubah judul dan penjelasan tiap langkah, atau geser urutannya."
+        />
+        <div className="a-sec-act">
+          <span className="a-tag">
+            <b>{steps.length}</b> langkah
+          </span>
+        </div>
+      </div>
 
       <div className="a-steps">
         {steps.map((step, index) => (
