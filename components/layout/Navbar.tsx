@@ -24,7 +24,21 @@ const NAV_ITEMS = [
   { id: "kontak", label: "Kontak", href: "#kontak" },
 ];
 
-export default function Navbar() {
+interface NavbarProps {
+  /** Nama brand dari Pengaturan situs. */
+  brandName?: string;
+  /** Teks tombol "Daftar" dari Pengaturan situs. */
+  ctaLabel?: string;
+}
+
+export default function Navbar({
+  brandName = "Mahkota Drive",
+  ctaLabel = "Daftar Sekarang",
+}: NavbarProps) {
+  // Kata pertama putih, sisanya (miring) berwarna emas.
+  const [brandFirst, ...brandRest] = brandName.split(" ");
+  const brandAccent = brandRest.join(" ");
+
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [active, setActive] = useState("");
   const [scrolled, setScrolled] = useState(false);
@@ -152,7 +166,13 @@ export default function Navbar() {
           <Link className="lg" href="/" onClick={(e) => handleNavClick(e, "/")}>
             <img src="/images/logo.png" alt="" className="lg-img" />
             <b>
-              Mahkota <i>Drive</i>
+              {brandFirst}
+              {brandAccent && (
+                <>
+                  {" "}
+                  <i>{brandAccent}</i>
+                </>
+              )}
             </b>
           </Link>
 
@@ -177,7 +197,7 @@ export default function Navbar() {
             href="#kontak"
             onClick={(e) => handleNavClick(e, "#kontak")}
           >
-            Daftar Sekarang
+            {ctaLabel}
             <span className="ar">
               <HugeiconsIcon icon={ArrowRight01Icon} size="1em" />
             </span>
@@ -219,7 +239,7 @@ export default function Navbar() {
           href="#kontak"
           onClick={(e) => handleNavClick(e, "#kontak")}
         >
-          Daftar Sekarang
+          {ctaLabel}
           <span className="ar">
             <HugeiconsIcon icon={ArrowRight01Icon} size="1em" />
           </span>

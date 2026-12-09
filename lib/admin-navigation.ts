@@ -11,7 +11,8 @@ export type TabKey =
   | "about"
   | "faq"
   | "terms"
-  | "privacy";
+  | "privacy"
+  | "site";
 
 export const TAB_KEYS: readonly TabKey[] = [
   "hero",
@@ -25,6 +26,7 @@ export const TAB_KEYS: readonly TabKey[] = [
   "faq",
   "terms",
   "privacy",
+  "site",
 ];
 
 export function isTabKey(value: string | undefined): value is TabKey {
@@ -49,6 +51,7 @@ export const TAB_TITLES: Record<TabKey, string> = {
   faq: "FAQ",
   terms: "Syarat & ketentuan",
   privacy: "Kebijakan privasi",
+  site: "Pengaturan situs",
 };
 
 /** Kelompok menu, dipakai di breadcrumb. */
@@ -64,4 +67,5 @@ export const TAB_GROUP: Record<TabKey, string> = {
   faq: "Halaman lain",
   terms: "Halaman lain",
   privacy: "Halaman lain",
+  site: "Pengaturan",
 };

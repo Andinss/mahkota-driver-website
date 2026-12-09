@@ -13,6 +13,7 @@ import {
   HelpCircleIcon,
   LegalDocument01Icon,
   SecurityCheckIcon,
+  Settings02Icon,
   Logout02Icon,
   Megaphone01Icon,
   StarSquareIcon,
@@ -56,6 +57,10 @@ const GROUPS: { label: string; tabs: TabDef[] }[] = [
       { key: "terms", label: "Syarat & ketentuan", icon: LegalDocument01Icon },
       { key: "privacy", label: "Kebijakan privasi", icon: SecurityCheckIcon },
     ],
+  },
+  {
+    label: "Pengaturan",
+    tabs: [{ key: "site", label: "Pengaturan situs", icon: Settings02Icon }],
   },
 ];
 

@@ -11,16 +11,11 @@ import {
   ArrowRight01Icon,
 } from "@hugeicons/core-free-icons";
 import type { FleetData, FleetVehicle, SectionCopy } from "@/types/content";
-
-const getWaLink = (whatsappUrl: string, text: string) => {
-  try {
-    const url = new URL(whatsappUrl);
-    url.searchParams.set("text", text);
-    return url.toString();
-  } catch {
-    return whatsappUrl;
-  }
-};
+import {
+  SITE_DEFAULTS,
+  buildWaLink,
+  fillCarName,
+} from "@/lib/site-settings";
 
 type FilterType = "all" | "best" | "matic" | "manual";
 
@@ -28,9 +23,16 @@ interface FleetProps {
   fleet: FleetData;
   settings?: Partial<SectionCopy>;
   whatsappUrl: string;
+  /** Pesan WhatsApp per mobil. {mobil} diganti nama mobil. */
+  waMessageTemplate?: string;
 }
 
-export default function Fleet({ fleet, settings, whatsappUrl }: FleetProps) {
+export default function Fleet({
+  fleet,
+  settings,
+  whatsappUrl,
+  waMessageTemplate = SITE_DEFAULTS.fleetWaMessage,
+}: FleetProps) {
   const [filter, setFilter] = useState<FilterType>("all");
 
   const filteredVehicles: FleetVehicle[] = fleet.vehicles.filter((car) => {
@@ -118,9 +120,9 @@ export default function Fleet({ fleet, settings, whatsappUrl }: FleetProps) {
               <div className="mt-auto pt-4 w-full">
                 <a
                   className="btn by w-full justify-center"
-                  href={getWaLink(
+                  href={buildWaLink(
                     whatsappUrl,
-                    `Halo Mahkota Drive, saya tertarik menyewa ${car.name}. Bisa info detailnya?`,
+                    fillCarName(waMessageTemplate, car.name),
                   )}
                   target="_blank"
                   rel="noopener noreferrer"

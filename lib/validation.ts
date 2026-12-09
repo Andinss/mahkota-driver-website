@@ -143,6 +143,45 @@ const sectionCopySchema = z.object({
   ctaHref: safeHrefSchema.optional(),
 });
 
+// ============================================
+// Site Settings (identitas, SEO, data bisnis)
+// ============================================
+export const siteSettingsSchema = z.object({
+  brandName: z.string().min(1).max(60).optional(),
+  legalName: z.string().min(1).max(120).optional(),
+  tagline: z.string().min(1).max(60).optional(),
+  navCtaLabel: z.string().min(1).max(40).optional(),
+  footerFollowText: z.string().min(1).max(200).optional(),
+
+  waMessage: z.string().min(1).max(300).optional(),
+  fleetWaMessage: z.string().min(1).max(300).optional(),
+
+  seoTitle: z.string().min(1).max(70).optional(),
+  seoDescription: z.string().min(1).max(300).optional(),
+  seoKeywords: z.array(z.string().min(1).max(60)).max(20).optional(),
+
+  priceRange: z.string().min(1).max(60).optional(),
+  addressLocality: z.string().min(1).max(80).optional(),
+  addressRegion: z.string().min(1).max(80).optional(),
+  postalCode: z.string().min(1).max(10).optional(),
+  latitude: z.number().min(-90).max(90).optional(),
+  longitude: z.number().min(-180).max(180).optional(),
+});
+
+export const aboutPageSettingsSchema = z.object({
+  sidebarPoints: z.array(z.string().min(1).max(120)).max(6).optional(),
+  ctaTitle: z.string().min(1).max(120).optional(),
+  ctaText: z.string().min(1).max(300).optional(),
+});
+
+export const faqPageSettingsSchema = z.object({
+  title: z.string().min(1).max(100).optional(),
+  titleHighlight: z.string().max(100).optional(),
+  description: z.string().min(1).max(300).optional(),
+  ctaTitle: z.string().min(1).max(100).optional(),
+  ctaText: z.string().min(1).max(300).optional(),
+});
+
 export const homeSectionSettingsSchema = z.object({
   services: sectionCopySchema.optional(),
   advantages: sectionCopySchema.optional(),
@@ -151,6 +190,9 @@ export const homeSectionSettingsSchema = z.object({
   registration: sectionCopySchema.optional(),
   contact: sectionCopySchema.optional(),
   mapsUrl: safeHrefSchema.optional(),
+  site: siteSettingsSchema.optional(),
+  aboutPage: aboutPageSettingsSchema.optional(),
+  faqPage: faqPageSettingsSchema.optional(),
 });
 
 // ============================================

@@ -8,7 +8,7 @@ import {
   Location01Icon,
   WhatsappIcon,
 } from "@hugeicons/core-free-icons";
-import type { ContactData } from "@/types/content";
+import type { ContactData, HomeSectionSettings } from "@/types/content";
 import Toast, { ToastType } from "./Toast";
 import PageHeader from "./PageHeader";
 import SectionHead from "./SectionHead";
@@ -72,6 +72,45 @@ export default function KontakTab({ data, onSave }: KontakTabProps) {
         description: form.description.trim(),
       };
 
+      // Judul section Kontak wajib ada (aturan validasi server).
+      if (!clean.title) {
+        setToast({
+          message: "Judul section Kontak tidak boleh kosong.",
+          type: "error",
+        });
+        setSaving(false);
+        return;
+      }
+
+      // Tautan Maps opsional, tetapi jika diisi harus berupa tautan valid.
+      if (clean.mapsUrl && !/^https?:\/\//i.test(clean.mapsUrl)) {
+        setToast({
+          message: "Tautan Google Maps harus diawali https://",
+          type: "error",
+        });
+        setSaving(false);
+        return;
+      }
+
+      // Sebelumnya hanya mapsUrl yang disimpan, sehingga eyebrow, judul,
+      // teks sorotan, dan deskripsi section Kontak tidak pernah tersimpan.
+      const nextSettings: HomeSectionSettings = {
+        ...data.homeSectionSettings,
+        contact: {
+          eyebrow: clean.eyebrow,
+          title: clean.title,
+          titleHighlight: clean.titleHighlight,
+          description: clean.description,
+        },
+      };
+
+      // Server menolak string kosong untuk mapsUrl, jadi kuncinya dibuang.
+      if (clean.mapsUrl) {
+        nextSettings.mapsUrl = clean.mapsUrl;
+      } else {
+        delete nextSettings.mapsUrl;
+      }
+
       await onSave({
         ...data,
         whatsappUrl: clean.whatsappUrl,
@@ -82,10 +121,7 @@ export default function KontakTab({ data, onSave }: KontakTabProps) {
           instagram: clean.instagram,
           facebook: clean.facebook,
         },
-        homeSectionSettings: {
-          ...data.homeSectionSettings,
-          mapsUrl: clean.mapsUrl,
-        },
+        homeSectionSettings: nextSettings,
       });
 
       setForm(clean);

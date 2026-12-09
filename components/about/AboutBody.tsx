@@ -8,7 +8,17 @@ import {
 } from "@hugeicons/core-free-icons";
 import type { ContactData } from "@/types/content";
 
-export default function AboutBody({ contact }: { contact: ContactData }) {
+export default function AboutBody({
+  contact,
+  points,
+  ctaLabel,
+}: {
+  contact: ContactData;
+  /** Poin di kotak samping, dari Pengaturan situs. */
+  points: string[];
+  /** Teks tombol "Daftar", dari Pengaturan situs. */
+  ctaLabel: string;
+}) {
   const ref = useRef<HTMLDivElement>(null);
   const paragraphs = contact.aboutParagraphs || [];
 
@@ -41,27 +51,17 @@ export default function AboutBody({ contact }: { contact: ContactData }) {
       </div>
       <aside className="pga rv" style={{ "--d": 2 } as React.CSSProperties}>
         <ul className="ck">
-          <li>
-            <span className="ms">
-              <HugeiconsIcon icon={CheckmarkCircle02Icon} size="1em" />
-            </span>{" "}
-            Unit dirawat berkala dan siap jalan
-          </li>
-          <li>
-            <span className="ms">
-              <HugeiconsIcon icon={CheckmarkCircle02Icon} size="1em" />
-            </span>{" "}
-            Sewa harian, mingguan, atau bulanan
-          </li>
-          <li>
-            <span className="ms">
-              <HugeiconsIcon icon={CheckmarkCircle02Icon} size="1em" />
-            </span>{" "}
-            Kontrak digital, proses cepat
-          </li>
+          {points.map((point, i) => (
+            <li key={i}>
+              <span className="ms">
+                <HugeiconsIcon icon={CheckmarkCircle02Icon} size="1em" />
+              </span>{" "}
+              {point}
+            </li>
+          ))}
         </ul>
         <a className="btn bd" href="/#kontak" style={{ width: "100%" }}>
-          Daftar Sekarang{" "}
+          {ctaLabel}{" "}
           <span className="ms">
             <HugeiconsIcon icon={ArrowRight01Icon} size="1em" />
           </span>

@@ -1,8 +1,18 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { HugeiconsIcon } from "@hugeicons/react";
 import { ArrowLeft01Icon } from "@hugeicons/core-free-icons";
 import { readCategory } from "@/lib/content";
+import {
+  buildWaLink,
+  resolveFaqPage,
+  resolveSite,
+} from "@/lib/site-settings";
 import FaqList from "./_components/FaqList";
+
+export const metadata: Metadata = {
+  title: "Pertanyaan Umum",
+};
 
 export default async function FaqPage() {
   const [faq, contact] = await Promise.all([
@@ -10,8 +20,9 @@ export default async function FaqPage() {
     readCategory("contact"),
   ]);
 
-  const waText = "text=Halo%20Mahkota%20Drive,%20saya%20ingin%20bertanya.";
-  const waHref = `${contact.whatsappUrl}${contact.whatsappUrl.includes("?") ? "&" : "?"}${waText}`;
+  const page = resolveFaqPage(contact);
+  const site = resolveSite(contact);
+  const waHref = buildWaLink(contact.whatsappUrl, site.waMessage);
 
   return (
     <div className="pg bg-white">
@@ -25,23 +36,24 @@ export default async function FaqPage() {
 
         <div className="text-center mb-8 md:mb-12 mt-4">
           <h1 className="text-3xl md:text-5xl font-extrabold text-ink tracking-tight mb-3 md:mb-4">
-            Pertanyaan <span className="y">Umum</span>
+            {page.title}
+            {page.titleHighlight && (
+              <>
+                {" "}
+                <span className="y">{page.titleHighlight}</span>
+              </>
+            )}
           </h1>
-          <p className="text-mu text-base md:text-lg">
-            Punya pertanyaan seputar layanan Mahkota Drive? Temukan jawabannya
-            di sini.
-          </p>
+          <p className="text-mu text-base md:text-lg">{page.description}</p>
         </div>
 
         <FaqList items={faq.items} />
 
         <div className="text-center bg-bg p-6 md:p-8 rounded-3xl border border-ln">
           <h2 className="text-lg md:text-xl font-bold text-ink mb-2">
-            Masih ada pertanyaan?
+            {page.ctaTitle}
           </h2>
-          <p className="text-mu mb-6 text-sm md:text-base">
-            Tim kami siap membantu Anda kapan saja.
-          </p>
+          <p className="text-mu mb-6 text-sm md:text-base">{page.ctaText}</p>
           <a
             href={waHref}
             target="_blank"

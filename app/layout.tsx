@@ -1,8 +1,10 @@
+import { cache } from "react";
 import type { Metadata } from "next";
 import { Inter } from "next/font/google";
 import "./globals.css";
 import { readAllContent } from "@/lib/content";
 import LayoutWrapper from "@/components/layout/LayoutWrapper";
+import { resolveSite, toE164 } from "@/lib/site-settings";
 
 const inter = Inter({
   variable: "--font-inter",
@@ -10,87 +12,86 @@ const inter = Inter({
   display: "swap",
 });
 
-export const metadata: Metadata = {
-   metadataBase: new URL("https://mahkotadrive.com"), 
-  title: {
-    default: "Mahkota Drive | Rental Armada untuk Driver Online",
-    template: "%s | Mahkota Drive",
-  },
-  description:
-    "Sewa mobil harian, mingguan, atau bulanan untuk driver taksi online. Servis ditanggung, dukungan 24 jam, tanpa DP besar. Mitra terpercaya driver Indonesia.",
-  keywords: [
-    "rental mobil",
-    "sewa mobil driver online",
-    "rental mobil depok",
-    "rental mobil sawangan",
-    "mahkota drive",
-    "sewa mobil gojek",
-    "sewa mobil grab",
-  ],
-  authors: [{ name: "PT Mahkota Nusantara Raya" }],
-  openGraph: {
-    type: "website",
-    locale: "id_ID",
-    url: "https://mahkotadrive.com", // Ganti dengan domain asli
-    siteName: "Mahkota Drive",
-    title: "Mahkota Drive | Rental Armada untuk Driver Online",
-    description:
-      "Mitra perjalanan driver online terpercaya. Sewa armada harian, mingguan, atau bulanan dengan perawatan ditanggung.",
-    images: [
-      {
-        url: "/images/hero-bg.webp",
-        width: 1200,
-        height: 630,
-        alt: "Mahkota Drive - Rental Mobil",
-      },
-    ],
-  },
-  robots: {
-    index: true,
-    follow: true,
-    googleBot: {
+// Layout dan generateMetadata memakai data yang sama: cukup satu kali baca per request.
+const getContent = cache(readAllContent);
+
+export async function generateMetadata(): Promise<Metadata> {
+  const { contact } = await getContent();
+  const site = resolveSite(contact);
+
+  return {
+    metadataBase: new URL("https://mahkotadrive.com"),
+    title: {
+      default: site.seoTitle,
+      template: `%s | ${site.brandName}`,
+    },
+    description: site.seoDescription,
+    keywords: site.seoKeywords,
+    authors: [{ name: site.legalName }],
+    openGraph: {
+      type: "website",
+      locale: "id_ID",
+      url: "https://mahkotadrive.com", // Ganti dengan domain asli
+      siteName: site.brandName,
+      title: site.seoTitle,
+      description: site.seoDescription,
+      images: [
+        {
+          url: "/images/hero-bg.webp",
+          width: 1200,
+          height: 630,
+          alt: `${site.brandName} - Rental Mobil`,
+        },
+      ],
+    },
+    robots: {
       index: true,
       follow: true,
-      "max-video-preview": -1,
-      "max-image-preview": "large",
-      "max-snippet": -1,
+      googleBot: {
+        index: true,
+        follow: true,
+        "max-video-preview": -1,
+        "max-image-preview": "large",
+        "max-snippet": -1,
+      },
     },
-  },
-  icons: {
-    icon: "/images/logo.png",
-    apple: "/images/logo.png",
-  },
-};
+    icons: {
+      icon: "/images/logo.png",
+      apple: "/images/logo.png",
+    },
+  };
+}
 
 export default async function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
-  const content = await readAllContent();
+  const content = await getContent();
+  const site = resolveSite(content.contact);
 
   // JSON-LD Structured Data untuk Local Business
   const jsonLd = {
     "@context": "https://schema.org",
     "@type": "AutoRental",
-    name: "Mahkota Drive",
-    legalName: "PT Mahkota Nusantara Raya",
+    name: site.brandName,
+    legalName: site.legalName,
     image: "https://mahkotadrive.com/images/logo.png",
     url: "https://mahkotadrive.com",
-    telephone: "+6289531536509",
-    priceRange: "Rp 235.000 - Rp 600.000",
+    telephone: toE164(content.contact.phone),
+    priceRange: site.priceRange,
     address: {
       "@type": "PostalAddress",
-      streetAddress: "Ruko Citra Lake Sawangan, Blok B5 No.03, Kedaung",
-      addressLocality: "Kota Depok",
-      addressRegion: "Jawa Barat",
-      postalCode: "16516",
+      streetAddress: content.contact.address,
+      addressLocality: site.addressLocality,
+      addressRegion: site.addressRegion,
+      postalCode: site.postalCode,
       addressCountry: "ID",
     },
     geo: {
       "@type": "GeoCoordinates",
-      latitude: -6.3986,
-      longitude: 106.7498,
+      latitude: site.latitude,
+      longitude: site.longitude,
     },
     openingHoursSpecification: {
       "@type": "OpeningHoursSpecification",
@@ -106,10 +107,11 @@ export default async function RootLayout({
       opens: "00:00",
       closes: "23:59",
     },
+    // Hanya tautan yang terisi, supaya data terstruktur tidak berisi string kosong.
     sameAs: [
       content.contact.socialMedia.instagram,
       content.contact.socialMedia.facebook,
-    ],
+    ].filter(Boolean),
   };
 
   return (
@@ -117,11 +119,16 @@ export default async function RootLayout({
       <head>
         <script
           type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+          dangerouslySetInnerHTML={{
+            // Escape "<" agar teks dari admin tidak bisa menutup tag <script>.
+            __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c"),
+          }}
         />
       </head>
       <body className="font-body antialiased">
-        <LayoutWrapper contact={content.contact}>{children}</LayoutWrapper>
+        <LayoutWrapper contact={content.contact} site={site}>
+          {children}
+        </LayoutWrapper>
       </body>
     </html>
   );

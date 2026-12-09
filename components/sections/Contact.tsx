@@ -7,23 +7,20 @@ import {
   Share08Icon,
 } from "@hugeicons/core-free-icons";
 import type { ContactData, SectionCopy } from "@/types/content";
-
-const getWaLink = (whatsappUrl: string, text: string) => {
-  try {
-    const url = new URL(whatsappUrl);
-    url.searchParams.set("text", text);
-    return url.toString();
-  } catch {
-    return whatsappUrl;
-  }
-};
+import { SITE_DEFAULTS, buildWaLink } from "@/lib/site-settings";
 
 interface ContactProps {
   contact: ContactData;
   settings?: Partial<SectionCopy>;
+  /** Pesan WhatsApp awal dari Pengaturan situs. */
+  waMessage?: string;
 }
 
-export default function Contact({ contact, settings }: ContactProps) {
+export default function Contact({
+  contact,
+  settings,
+  waMessage = SITE_DEFAULTS.waMessage,
+}: ContactProps) {
   const eyebrow = settings?.eyebrow ?? "Hubungi Kami";
   const title = settings?.title ?? "Kontak";
   const titleHighlight = settings?.titleHighlight ?? "Kami";
@@ -49,10 +46,7 @@ export default function Contact({ contact, settings }: ContactProps) {
 
             <a
               className="wa"
-              href={getWaLink(
-                contact.whatsappUrl,
-                "Halo Mahkota Drive, saya ingin bertanya tentang rental armada.",
-              )}
+              href={buildWaLink(contact.whatsappUrl, waMessage)}
               target="_blank"
               rel="noopener noreferrer"
             >

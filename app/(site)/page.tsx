@@ -9,9 +9,11 @@ import Fleet from "@/components/sections/Fleet";
 import Testimonials from "@/components/sections/Testimonials";
 import Steps from "@/components/sections/Steps";
 import Contact from "@/components/sections/Contact";
+import { resolveSite } from "@/lib/site-settings";
 
 export default async function Home() {
   const content = await readAllContent();
+  const site = resolveSite(content.contact);
 
   return (
     <main id="top">
@@ -33,6 +35,7 @@ export default async function Home() {
         fleet={content.fleet}
         settings={content.contact.homeSectionSettings?.fleet}
         whatsappUrl={content.contact.whatsappUrl}
+        waMessageTemplate={site.fleetWaMessage}
       />
 
       <Testimonials
@@ -48,6 +51,7 @@ export default async function Home() {
       <Contact
         contact={content.contact}
         settings={content.contact.homeSectionSettings?.contact}
+        waMessage={site.waMessage}
       />
     </main>
   );

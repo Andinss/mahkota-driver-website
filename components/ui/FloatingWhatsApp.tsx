@@ -3,8 +3,19 @@
 import { useEffect, useState } from "react";
 import { HugeiconsIcon } from "@hugeicons/react";
 import { WhatsappIcon } from "@hugeicons/core-free-icons";
+import { SITE_DEFAULTS, buildWaLink } from "@/lib/site-settings";
 
-export default function FloatingWhatsApp() {
+interface FloatingWhatsAppProps {
+  /** Tautan WhatsApp dari menu Kontak di admin. */
+  whatsappUrl: string;
+  /** Pesan awal yang terisi otomatis. */
+  message?: string;
+}
+
+export default function FloatingWhatsApp({
+  whatsappUrl,
+  message = SITE_DEFAULTS.waMessage,
+}: FloatingWhatsAppProps) {
   const [isVisible, setIsVisible] = useState(false);
 
   useEffect(() => {
@@ -22,7 +33,7 @@ export default function FloatingWhatsApp() {
 
   return (
     <a
-      href="https://wa.me/6289531536509?text=Halo%20Mahkota%20Drive,%20saya%20ingin%20bertanya%20tentang%20rental%20armada."
+      href={buildWaLink(whatsappUrl, message)}
       target="_blank"
       rel="noopener noreferrer"
       aria-label="Chat via WhatsApp"

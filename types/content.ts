@@ -54,6 +54,48 @@ export interface SectionCopy {
   ctaHref?: string;
 }
 
+/** Identitas, SEO, data bisnis, dan teks umum situs (semua opsional). */
+export interface SiteSettings {
+  brandName?: string;
+  legalName?: string;
+  tagline?: string;
+  navCtaLabel?: string;
+  footerFollowText?: string;
+
+  /** Pesan WhatsApp bawaan (tombol melayang, Kontak, FAQ). */
+  waMessage?: string;
+  /** Pesan WhatsApp di kartu armada. {mobil} diganti nama mobil. */
+  fleetWaMessage?: string;
+
+  seoTitle?: string;
+  seoDescription?: string;
+  seoKeywords?: string[];
+
+  /** Data bisnis untuk Google (JSON-LD). */
+  priceRange?: string;
+  addressLocality?: string;
+  addressRegion?: string;
+  postalCode?: string;
+  latitude?: number;
+  longitude?: number;
+}
+
+/** Teks tambahan halaman /about. */
+export interface AboutPageSettings {
+  sidebarPoints?: string[];
+  ctaTitle?: string;
+  ctaText?: string;
+}
+
+/** Teks halaman /faq. */
+export interface FaqPageSettings {
+  title?: string;
+  titleHighlight?: string;
+  description?: string;
+  ctaTitle?: string;
+  ctaText?: string;
+}
+
 export interface HomeSectionSettings {
   services?: SectionCopy;
   advantages?: SectionCopy;
@@ -62,6 +104,11 @@ export interface HomeSectionSettings {
   registration?: SectionCopy;
   contact?: SectionCopy;
   mapsUrl?: string;
+
+  // Disimpan di kolom JSON yang sama, jadi tidak perlu migrasi database.
+  site?: SiteSettings;
+  aboutPage?: AboutPageSettings;
+  faqPage?: FaqPageSettings;
 }
 
 // ============================================
