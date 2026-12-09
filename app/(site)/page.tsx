@@ -1,6 +1,7 @@
 export const dynamic = "force-dynamic";
 
 import { readAllContent } from "@/lib/content";
+import { resolveSite } from "@/lib/site-settings";
 import Hero from "@/components/sections/Hero";
 import About from "@/components/sections/About";
 import Services from "@/components/sections/Services";
@@ -9,7 +10,6 @@ import Fleet from "@/components/sections/Fleet";
 import Testimonials from "@/components/sections/Testimonials";
 import Steps from "@/components/sections/Steps";
 import Contact from "@/components/sections/Contact";
-import { resolveSite } from "@/lib/site-settings";
 
 export default async function Home() {
   const content = await readAllContent();

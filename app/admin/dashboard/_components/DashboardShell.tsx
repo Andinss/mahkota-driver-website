@@ -50,12 +50,13 @@ function DashboardProvider({
   );
 }
 
-/** Dipakai tiap halaman dashboard untuk mengambil data dan fungsi simpan. */
 export function useDashboard(): DashboardContextValue {
   const value = useContext(DashboardContext);
+
   if (!value) {
     throw new Error("useDashboard harus dipakai di dalam DashboardShell");
   }
+
   return value;
 }
 
@@ -65,11 +66,6 @@ const emptyPasswordForm = {
   confirmPassword: "",
 };
 
-/**
- * Kerangka bersama semua halaman dashboard: sidebar, topbar, dan modal password.
- * Data konten di-fetch sekali di sini lalu dibagikan lewat DashboardContext,
- * sehingga tiap tab tidak perlu mengambil data lagi.
- */
 export default function DashboardShell({ children }: { children: ReactNode }) {
   const router = useRouter();
   const pathname = usePathname();
@@ -94,7 +90,11 @@ export default function DashboardShell({ children }: { children: ReactNode }) {
     async function fetchContent() {
       try {
         const res = await fetch("/api/content");
-        if (!res.ok) throw new Error("Gagal memuat data konten");
+
+        if (!res.ok) {
+          throw new Error("Gagal memuat data konten");
+        }
+
         setContent(await res.json());
       } catch (err) {
         setError(err instanceof Error ? err.message : "Terjadi kesalahan");
@@ -102,12 +102,13 @@ export default function DashboardShell({ children }: { children: ReactNode }) {
         setLoading(false);
       }
     }
+
     fetchContent();
   }, []);
 
-  // Menu profil: tutup saat klik di luar atau tekan Escape.
   useEffect(() => {
     if (!profileOpen) return;
+
     function handlePointerDown(e: MouseEvent) {
       if (
         profileRef.current &&
@@ -116,11 +117,16 @@ export default function DashboardShell({ children }: { children: ReactNode }) {
         setProfileOpen(false);
       }
     }
+
     function handleKeyDown(e: KeyboardEvent) {
-      if (e.key === "Escape") setProfileOpen(false);
+      if (e.key === "Escape") {
+        setProfileOpen(false);
+      }
     }
+
     document.addEventListener("mousedown", handlePointerDown);
     document.addEventListener("keydown", handleKeyDown);
+
     return () => {
       document.removeEventListener("mousedown", handlePointerDown);
       document.removeEventListener("keydown", handleKeyDown);
@@ -129,10 +135,15 @@ export default function DashboardShell({ children }: { children: ReactNode }) {
 
   async function handleLogout() {
     setLoggingOut(true);
+
     try {
       const res = await fetch("/api/admin/logout", { method: "POST" });
-      if (res.ok) router.push("/admin");
-      else setError("Gagal logout");
+
+      if (res.ok) {
+        router.push("/admin");
+      } else {
+        setError("Gagal logout");
+      }
     } catch {
       setError("Gagal logout");
     } finally {
@@ -146,10 +157,12 @@ export default function DashboardShell({ children }: { children: ReactNode }) {
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(data),
     });
+
     if (!res.ok) {
       const errorData = await res.json();
       throw new Error(errorData.error || "Gagal menyimpan");
     }
+
     setContent((prev) => (prev ? { ...prev, [category]: data } : prev));
   }
 
@@ -166,20 +179,24 @@ export default function DashboardShell({ children }: { children: ReactNode }) {
     e.preventDefault();
     setPasswordError(null);
     setPasswordSuccess(false);
+
     if (!passwordForm.currentPassword || !passwordForm.newPassword) {
       setPasswordError("Semua field wajib diisi.");
       return;
     }
+
     if (passwordForm.newPassword.length < 6) {
       setPasswordError("Password baru minimal 6 karakter.");
       return;
     }
+
     if (passwordForm.newPassword !== passwordForm.confirmPassword) {
       setPasswordError("Konfirmasi password tidak cocok.");
       return;
     }
 
     setPasswordSaving(true);
+
     try {
       const res = await fetch("/api/admin/change-password", {
         method: "POST",
@@ -189,9 +206,11 @@ export default function DashboardShell({ children }: { children: ReactNode }) {
           newPassword: passwordForm.newPassword,
         }),
       });
+
       if (res.ok) {
         setPasswordSuccess(true);
         setPasswordForm(emptyPasswordForm);
+
         setTimeout(() => {
           setShowPasswordModal(false);
           setPasswordSuccess(false);
@@ -207,7 +226,7 @@ export default function DashboardShell({ children }: { children: ReactNode }) {
     }
   }
 
-  if (loading)
+  if (loading) {
     return (
       <div className="a-state">
         <div>
@@ -218,8 +237,9 @@ export default function DashboardShell({ children }: { children: ReactNode }) {
         </div>
       </div>
     );
+  }
 
-  if (error && !content)
+  if (error && !content) {
     return (
       <div className="a-state">
         <div>
@@ -238,6 +258,7 @@ export default function DashboardShell({ children }: { children: ReactNode }) {
         </div>
       </div>
     );
+  }
 
   if (!content) return null;
 
@@ -271,6 +292,7 @@ export default function DashboardShell({ children }: { children: ReactNode }) {
               >
                 <Ico icon={Menu01Icon} />
               </button>
+
               <span className="a-hide-sm">{TAB_GROUP[activeTab]}</span>
               <Ico icon={ArrowRight01Icon} className="a-hide-sm" />
               <b>{TAB_TITLES[activeTab]}</b>
@@ -286,6 +308,7 @@ export default function DashboardShell({ children }: { children: ReactNode }) {
                 <Ico icon={LinkSquare02Icon} />
                 <span>Lihat website</span>
               </a>
+
               <div className="a-profile" ref={profileRef}>
                 <button
                   type="button"
@@ -299,6 +322,7 @@ export default function DashboardShell({ children }: { children: ReactNode }) {
                 >
                   A
                 </button>
+
                 {profileOpen && (
                   <div
                     id="admin-profile-menu"
@@ -328,6 +352,7 @@ export default function DashboardShell({ children }: { children: ReactNode }) {
                   <span>{error}</span>
                 </div>
               )}
+
               {children}
             </div>
           </div>
@@ -352,6 +377,7 @@ export default function DashboardShell({ children }: { children: ReactNode }) {
               <span>Password berhasil diubah.</span>
             </div>
           )}
+
           <PasswordField
             id="current-password"
             label="Password lama"
@@ -361,6 +387,7 @@ export default function DashboardShell({ children }: { children: ReactNode }) {
             }
             autoComplete="current-password"
           />
+
           <PasswordField
             id="new-password"
             label="Password baru"
@@ -371,6 +398,7 @@ export default function DashboardShell({ children }: { children: ReactNode }) {
             autoComplete="new-password"
             hint="Minimal 6 karakter."
           />
+
           <PasswordField
             id="confirm-password"
             label="Ulangi password baru"

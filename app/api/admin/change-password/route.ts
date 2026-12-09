@@ -1,27 +1,30 @@
 import { NextResponse } from "next/server";
+import bcrypt from "bcryptjs";
 import {
   getAdminUser,
   getSession,
   isAuthenticated,
   updateAdminPassword,
 } from "@/lib/auth";
-import bcrypt from "bcryptjs";
 
 export async function POST(request: Request) {
   // Check auth
   const authenticated = await isAuthenticated();
+
   if (!authenticated) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
 
   try {
     const session = await getSession();
+
     if (!session.username) {
       return NextResponse.json(
         { error: "Username admin tidak ditemukan." },
         { status: 400 },
       );
     }
+
     const username = session.username;
     const body = await request.json();
     const { currentPassword, newPassword } = body as {
@@ -46,6 +49,7 @@ export async function POST(request: Request) {
 
     // Read current admin user from the database
     const adminUser = await getAdminUser(username);
+
     if (!adminUser) {
       return NextResponse.json(
         { error: "Pengguna admin tidak ditemukan." },
@@ -58,6 +62,7 @@ export async function POST(request: Request) {
       currentPassword,
       adminUser.passwordHash,
     );
+
     if (!isValid) {
       return NextResponse.json(
         { error: "Password lama tidak sesuai." },
@@ -75,6 +80,7 @@ export async function POST(request: Request) {
     );
   } catch (error) {
     console.error("Change password error:", error);
+
     return NextResponse.json(
       { error: "Gagal mengubah password." },
       { status: 500 },

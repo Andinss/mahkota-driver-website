@@ -11,18 +11,23 @@ function sanitizeStrings(data: unknown): unknown {
   if (typeof data === "string") {
     return data.trim();
   }
+
   if (Array.isArray(data)) {
     return data.map(sanitizeStrings);
   }
+
   if (data !== null && typeof data === "object") {
     const result: Record<string, unknown> = {};
+
     for (const [key, value] of Object.entries(
       data as Record<string, unknown>,
     )) {
       result[key] = sanitizeStrings(value);
     }
+
     return result;
   }
+
   return data;
 }
 
@@ -37,6 +42,7 @@ export async function PUT(
 ) {
   // 1. Check authentication
   const authenticated = await isAuthenticated();
+
   if (!authenticated) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
@@ -55,6 +61,7 @@ export async function PUT(
 
   // 3. Parse request body
   let body: unknown;
+
   try {
     body = await request.json();
   } catch {
@@ -80,12 +87,14 @@ export async function PUT(
   // 6. Write validated data to JSON file
   try {
     await writeCategory(category, sanitizedBody);
+
     return NextResponse.json(
       { message: `Content for "${category}" updated successfully` },
       { status: 200 },
     );
   } catch (error) {
     console.error(`Failed to write category "${category}":`, error);
+
     return NextResponse.json(
       { error: "Failed to save content" },
       { status: 500 },

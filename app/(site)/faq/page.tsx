@@ -3,11 +3,7 @@ import Link from "next/link";
 import { HugeiconsIcon } from "@hugeicons/react";
 import { ArrowLeft01Icon } from "@hugeicons/core-free-icons";
 import { readCategory } from "@/lib/content";
-import {
-  buildWaLink,
-  resolveFaqPage,
-  resolveSite,
-} from "@/lib/site-settings";
+import { buildWaLink, resolveFaqPage, resolveSite } from "@/lib/site-settings";
 import FaqList from "./_components/FaqList";
 
 export const metadata: Metadata = {
@@ -34,8 +30,8 @@ export default async function FaqPage() {
           Kembali ke beranda
         </Link>
 
-        <div className="text-center mb-8 md:mb-12 mt-4">
-          <h1 className="text-3xl md:text-5xl font-extrabold text-ink tracking-tight mb-3 md:mb-4">
+        <div className="mt-4 mb-8 text-center md:mb-12">
+          <h1 className="mb-3 text-3xl font-extrabold tracking-tight text-ink md:mb-4 md:text-5xl">
             {page.title}
             {page.titleHighlight && (
               <>
@@ -44,16 +40,19 @@ export default async function FaqPage() {
               </>
             )}
           </h1>
-          <p className="text-mu text-base md:text-lg">{page.description}</p>
+
+          <p className="text-base text-mu md:text-lg">{page.description}</p>
         </div>
 
         <FaqList items={faq.items} />
 
-        <div className="text-center bg-bg p-6 md:p-8 rounded-3xl border border-ln">
-          <h2 className="text-lg md:text-xl font-bold text-ink mb-2">
+        <div className="rounded-3xl border border-ln bg-bg p-6 text-center md:p-8">
+          <h2 className="mb-2 text-lg font-bold text-ink md:text-xl">
             {page.ctaTitle}
           </h2>
-          <p className="text-mu mb-6 text-sm md:text-base">{page.ctaText}</p>
+
+          <p className="mb-6 text-sm text-mu md:text-base">{page.ctaText}</p>
+
           <a
             href={waHref}
             target="_blank"

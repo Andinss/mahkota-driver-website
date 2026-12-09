@@ -5,6 +5,7 @@ import { useDashboard } from "../_components/DashboardShell";
 
 export default function TermsPage() {
   const { content, save } = useDashboard();
+
   return (
     <LegalTab
       data={content.terms}

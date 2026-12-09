@@ -5,6 +5,7 @@ import { useDashboard } from "../_components/DashboardShell";
 
 export default function HomeAboutPage() {
   const { content, save } = useDashboard();
+
   return (
     <HomeAboutTab
       contact={content.contact}

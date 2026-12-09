@@ -9,9 +9,11 @@ import { readAllContent } from "@/lib/content";
 export async function GET() {
   try {
     const content = await readAllContent();
+
     return NextResponse.json(content);
   } catch (error) {
     console.error("Failed to read content:", error);
+
     return NextResponse.json(
       { error: "Failed to load content" },
       { status: 500 },

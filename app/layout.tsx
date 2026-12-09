@@ -1,10 +1,12 @@
 import { cache } from "react";
 import type { Metadata } from "next";
 import { Inter } from "next/font/google";
-import "./globals.css";
-import { readAllContent } from "@/lib/content";
+
 import LayoutWrapper from "@/components/layout/LayoutWrapper";
+import { readAllContent } from "@/lib/content";
 import { resolveSite, toE164 } from "@/lib/site-settings";
+
+import "./globals.css";
 
 const inter = Inter({
   variable: "--font-inter",
@@ -12,7 +14,7 @@ const inter = Inter({
   display: "swap",
 });
 
-// Layout dan generateMetadata memakai data yang sama: cukup satu kali baca per request.
+// Layout dan generateMetadata menggunakan data yang sama.
 const getContent = cache(readAllContent);
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -31,7 +33,7 @@ export async function generateMetadata(): Promise<Metadata> {
     openGraph: {
       type: "website",
       locale: "id_ID",
-      url: "https://mahkotadrive.com", // Ganti dengan domain asli
+      url: "https://mahkotadrive.com",
       siteName: site.brandName,
       title: site.seoTitle,
       description: site.seoDescription,
@@ -70,7 +72,7 @@ export default async function RootLayout({
   const content = await getContent();
   const site = resolveSite(content.contact);
 
-  // JSON-LD Structured Data untuk Local Business
+  // JSON-LD Structured Data untuk Local Business.
   const jsonLd = {
     "@context": "https://schema.org",
     "@type": "AutoRental",
@@ -107,7 +109,7 @@ export default async function RootLayout({
       opens: "00:00",
       closes: "23:59",
     },
-    // Hanya tautan yang terisi, supaya data terstruktur tidak berisi string kosong.
+    // Hanya tautan yang terisi agar data terstruktur tidak berisi string kosong.
     sameAs: [
       content.contact.socialMedia.instagram,
       content.contact.socialMedia.facebook,
