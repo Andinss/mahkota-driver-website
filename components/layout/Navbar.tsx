@@ -104,15 +104,23 @@ export default function Navbar() {
 
       let current = "";
       for (const item of NAV_ITEMS) {
-        // Hanya cek menu yang berawalan #
-        if (item.href.startsWith("#")) {
-          const id = item.href.replace("#", "");
-          const el = document.getElementById(id);
-          if (el) {
-            const rect = el.getBoundingClientRect();
-            if (rect.top <= window.innerHeight * 0.45 && rect.bottom >= 0) {
-              current = item.id;
-            }
+        // Tentang memiliki halaman tersendiri, tetapi juga section di Beranda.
+        const sectionId =
+          item.id === "tentang"
+            ? "tentang"
+            : item.href.startsWith("#")
+              ? item.href.slice(1)
+              : null;
+
+        if (!sectionId) continue;
+
+        const el = document.getElementById(sectionId);
+
+        if (el) {
+          const rect = el.getBoundingClientRect();
+
+          if (rect.top <= window.innerHeight * 0.45 && rect.bottom >= 0) {
+            current = item.id;
           }
         }
       }

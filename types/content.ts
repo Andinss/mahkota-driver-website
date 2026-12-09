@@ -61,6 +61,7 @@ export interface HomeSectionSettings {
   testimonials?: SectionCopy;
   registration?: SectionCopy;
   contact?: SectionCopy;
+  mapsUrl?: string;
 }
 
 // ============================================
@@ -70,6 +71,7 @@ export interface ContactData {
   whatsappUrl: string;
   phone: string;
   address: string;
+  footerDescription?: string;
   socialMedia: {
     instagram: string;
     facebook: string;

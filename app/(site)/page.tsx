@@ -32,6 +32,7 @@ export default async function Home() {
       <Fleet
         fleet={content.fleet}
         settings={content.contact.homeSectionSettings?.fleet}
+        whatsappUrl={content.contact.whatsappUrl}
       />
 
       <Testimonials
@@ -39,9 +40,15 @@ export default async function Home() {
         settings={content.contact.homeSectionSettings?.testimonials}
       />
 
-      <Steps registration={content.registration} />
+      <Steps
+        registration={content.registration}
+        settings={content.contact.homeSectionSettings?.registration}
+      />
 
-      <Contact contact={content.contact} />
+      <Contact
+        contact={content.contact}
+        settings={content.contact.homeSectionSettings?.contact}
+      />
     </main>
   );
 }

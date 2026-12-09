@@ -8,7 +8,7 @@ import {
   Location01Icon,
   WhatsappIcon,
 } from "@hugeicons/core-free-icons";
-import { ContactData } from "@/types/content";
+import type { ContactData } from "@/types/content";
 import Toast, { ToastType } from "./Toast";
 import PageHeader from "./PageHeader";
 import SectionHead from "./SectionHead";
@@ -25,9 +25,20 @@ export default function KontakTab({ data, onSave }: KontakTabProps) {
     whatsappUrl: data.whatsappUrl,
     phone: data.phone,
     address: data.address,
+    footerDescription:
+      data.footerDescription ??
+      "Mitra perjalanan driver online terpercaya. Sewa armada harian, mingguan, atau bulanan dengan perawatan ditanggung.",
     instagram: data.socialMedia.instagram ?? "",
     facebook: data.socialMedia.facebook ?? "",
+    mapsUrl: data.homeSectionSettings?.mapsUrl ?? "",
+    eyebrow: data.homeSectionSettings?.contact?.eyebrow ?? "Hubungi Kami",
+    title: data.homeSectionSettings?.contact?.title ?? "Kontak",
+    titleHighlight: data.homeSectionSettings?.contact?.titleHighlight ?? "Kami",
+    description:
+      data.homeSectionSettings?.contact?.description ??
+      "Ada pertanyaan soal armada, skema sewa, atau proses bergabung? Tim Mahkota Drive siap membantu Anda.",
   };
+
   const [form, setForm] = useState(initial);
   const [baseline, setBaseline] = useState(JSON.stringify(initial));
   const [saving, setSaving] = useState(false);
@@ -45,21 +56,38 @@ export default function KontakTab({ data, onSave }: KontakTabProps) {
   async function handleSubmit(e: FormEvent) {
     e.preventDefault();
     setSaving(true);
+
     try {
       const clean = {
         whatsappUrl: form.whatsappUrl.trim(),
         phone: form.phone.trim(),
         address: form.address.trim(),
+        footerDescription: form.footerDescription.trim(),
         instagram: form.instagram.trim(),
         facebook: form.facebook.trim(),
+        mapsUrl: form.mapsUrl.trim(),
+        eyebrow: form.eyebrow.trim(),
+        title: form.title.trim(),
+        titleHighlight: form.titleHighlight.trim(),
+        description: form.description.trim(),
       };
+
       await onSave({
         ...data,
         whatsappUrl: clean.whatsappUrl,
         phone: clean.phone,
         address: clean.address,
-        socialMedia: { instagram: clean.instagram, facebook: clean.facebook },
+        footerDescription: clean.footerDescription,
+        socialMedia: {
+          instagram: clean.instagram,
+          facebook: clean.facebook,
+        },
+        homeSectionSettings: {
+          ...data.homeSectionSettings,
+          mapsUrl: clean.mapsUrl,
+        },
       });
+
       setForm(clean);
       setBaseline(JSON.stringify(clean));
       setToast({ message: "Kontak disimpan.", type: "success" });
@@ -77,8 +105,72 @@ export default function KontakTab({ data, onSave }: KontakTabProps) {
     <form onSubmit={handleSubmit}>
       <PageHeader
         title="Kontak & media sosial"
-        description="Bagian paling bawah beranda, juga dipakai di footer dan tombol WhatsApp."
+        description="Atur informasi kontak dan tampilan bagian Kontak di halaman beranda."
       />
+
+      <section className="a-card">
+        <SectionHead
+          icon={Call02Icon}
+          title="Tampilan section Kontak"
+          description="Atur eyebrow, judul, teks sorotan, dan deskripsi yang tampil di halaman beranda."
+        />
+
+        <div className="a-field">
+          <label htmlFor="k-eyebrow">
+            Eyebrow <span className="a-opt">Opsional</span>
+          </label>
+          <input
+            id="k-eyebrow"
+            className="a-input"
+            type="text"
+            value={form.eyebrow}
+            onChange={(e) => set("eyebrow", e.target.value)}
+            maxLength={80}
+          />
+        </div>
+
+        <div className="a-row2">
+          <div className="a-field">
+            <label htmlFor="k-title">Judul</label>
+            <input
+              id="k-title"
+              className="a-input"
+              type="text"
+              value={form.title}
+              onChange={(e) => set("title", e.target.value)}
+              maxLength={150}
+            />
+          </div>
+
+          <div className="a-field">
+            <label htmlFor="k-highlight">
+              Teks sorotan judul <span className="a-opt">Opsional</span>
+            </label>
+            <input
+              id="k-highlight"
+              className="a-input"
+              type="text"
+              value={form.titleHighlight}
+              onChange={(e) => set("titleHighlight", e.target.value)}
+              maxLength={100}
+            />
+          </div>
+        </div>
+
+        <div className="a-field">
+          <label htmlFor="k-description">
+            Deskripsi <span className="a-opt">Opsional</span>
+          </label>
+          <textarea
+            id="k-description"
+            className="a-input"
+            rows={3}
+            value={form.description}
+            onChange={(e) => set("description", e.target.value)}
+            maxLength={500}
+          />
+        </div>
+      </section>
 
       <section className="a-card">
         <SectionHead
@@ -86,6 +178,7 @@ export default function KontakTab({ data, onSave }: KontakTabProps) {
           title="Kontak & media sosial"
           description="Dipakai di footer, tombol WhatsApp, dan data bisnis untuk mesin pencari."
         />
+
         <div className="a-row2">
           <div className="a-field">
             <label htmlFor="k-wa">Tautan WhatsApp</label>
@@ -100,6 +193,7 @@ export default function KontakTab({ data, onSave }: KontakTabProps) {
               />
             </div>
           </div>
+
           <div className="a-field">
             <label htmlFor="k-tel">Telepon</label>
             <div className="a-has-ic">
@@ -114,6 +208,7 @@ export default function KontakTab({ data, onSave }: KontakTabProps) {
             </div>
           </div>
         </div>
+
         <div className="a-field">
           <label htmlFor="k-addr">Alamat</label>
           <div className="a-has-ic a-ta">
@@ -127,6 +222,40 @@ export default function KontakTab({ data, onSave }: KontakTabProps) {
             />
           </div>
         </div>
+
+        <div className="a-field">
+          <label htmlFor="k-maps">Tautan Google Maps</label>
+          <div className="a-has-ic">
+            <Ico icon={Location01Icon} />
+            <input
+              id="k-maps"
+              className="a-input"
+              type="url"
+              placeholder="https://maps.app.goo.gl/..."
+              value={form.mapsUrl}
+              onChange={(e) => set("mapsUrl", e.target.value)}
+            />
+          </div>
+          <small>Masukkan tautan lokasi Google Maps bisnis Anda.</small>
+        </div>
+
+        <div className="a-field">
+          <label htmlFor="k-footer-desc">Deskripsi Footer</label>
+          <textarea
+            id="k-footer-desc"
+            className="a-input"
+            rows={3}
+            maxLength={500}
+            value={form.footerDescription}
+            onChange={(e) => set("footerDescription", e.target.value)}
+            placeholder="Tuliskan deskripsi singkat perusahaan..."
+          />
+          <small>
+            Deskripsi singkat yang ditampilkan pada bagian Footer. Maksimal 500
+            karakter.
+          </small>
+        </div>
+
         <div className="a-row2">
           <div className="a-field">
             <label htmlFor="k-ig">Instagram</label>
@@ -141,6 +270,7 @@ export default function KontakTab({ data, onSave }: KontakTabProps) {
               />
             </div>
           </div>
+
           <div className="a-field">
             <label htmlFor="k-fb">Facebook</label>
             <div className="a-has-ic">

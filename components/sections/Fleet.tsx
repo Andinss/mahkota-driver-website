@@ -12,17 +12,25 @@ import {
 } from "@hugeicons/core-free-icons";
 import type { FleetData, FleetVehicle, SectionCopy } from "@/types/content";
 
-const getWaLink = (text: string) =>
-  `https://wa.me/6289531536509?text=${encodeURIComponent(text)}`;
+const getWaLink = (whatsappUrl: string, text: string) => {
+  try {
+    const url = new URL(whatsappUrl);
+    url.searchParams.set("text", text);
+    return url.toString();
+  } catch {
+    return whatsappUrl;
+  }
+};
 
 type FilterType = "all" | "best" | "matic" | "manual";
 
 interface FleetProps {
   fleet: FleetData;
   settings?: Partial<SectionCopy>;
+  whatsappUrl: string;
 }
 
-export default function Fleet({ fleet, settings }: FleetProps) {
+export default function Fleet({ fleet, settings, whatsappUrl }: FleetProps) {
   const [filter, setFilter] = useState<FilterType>("all");
 
   const filteredVehicles: FleetVehicle[] = fleet.vehicles.filter((car) => {
@@ -111,6 +119,7 @@ export default function Fleet({ fleet, settings }: FleetProps) {
                 <a
                   className="btn by w-full justify-center"
                   href={getWaLink(
+                    whatsappUrl,
                     `Halo Mahkota Drive, saya tertarik menyewa ${car.name}. Bisa info detailnya?`,
                   )}
                   target="_blank"

@@ -237,6 +237,7 @@ export async function readCategory<T extends ContentCategory>(
       "whatsappUrl",
       "phone",
       "address",
+      "footerDescription",
       "heroDescription",
       "heroImageUrl",
       "appMockupUrl",
@@ -387,6 +388,7 @@ function buildRowForCategory(
       whatsappUrl: contact.whatsappUrl,
       phone: contact.phone,
       address: contact.address,
+      footerDescription: contact.footerDescription ?? undefined,
       instagram: contact.socialMedia?.instagram ?? null,
       facebook: contact.socialMedia?.facebook ?? null,
 
