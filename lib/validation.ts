@@ -1,9 +1,8 @@
-// lib/validation.ts
-// Zod schemas per content category for input validation and sanitization
-
 import { z } from "zod";
 
-// Statistics schema: exactly 3 items, label 1-30 chars, value >= 0
+// ============================================
+// Statistics
+// ============================================
 export const statisticsSchema = z.object({
   items: z
     .array(
@@ -18,23 +17,25 @@ export const statisticsSchema = z.object({
     .length(3),
 });
 
-// Testimonials schema: min 3 items, name/quote non-empty, rating 1-5
+// ============================================
+// Testimonials
+// ============================================
 export const testimonialsSchema = z.object({
-  items: z
-    .array(
-      z.object({
-        id: z.string(),
-        name: z.string().min(1),
-        description: z.string().optional(),
-        photoUrl: z.string().nullable(),
-        quote: z.string().min(1),
-        rating: z.number().int().min(1).max(5),
-      }),
-    )
-    .min(3),
+  items: z.array(
+    z.object({
+      id: z.string(),
+      name: z.string().min(1),
+      description: z.string().optional(),
+      photoUrl: z.string().nullable(),
+      quote: z.string().min(1),
+      rating: z.number().int().min(1).max(5),
+    }),
+  ),
 });
 
-// Services schema: services min 3 (description <= 150 chars), advantages min 3 (description <= 120 chars)
+// ============================================
+// Services
+// ============================================
 export const servicesSchema = z.object({
   services: z
     .array(
@@ -46,6 +47,7 @@ export const servicesSchema = z.object({
       }),
     )
     .min(3),
+
   advantages: z
     .array(
       z.object({
@@ -58,7 +60,9 @@ export const servicesSchema = z.object({
     .min(3),
 });
 
-// Registration schema: steps 3-6, order unique, estimateMinutes 5-15 (dipakai di teks 'Cara Bergabung')
+// ============================================
+// Registration
+// ============================================
 export const registrationSchema = z
   .object({
     steps: z
@@ -72,11 +76,13 @@ export const registrationSchema = z
       )
       .min(3)
       .max(6),
+
     estimateMinutes: z.number().int().min(5).max(15),
   })
   .check((payload) => {
     const orders = payload.value.steps.map((s) => s.order);
     const uniqueOrders = new Set(orders);
+
     if (uniqueOrders.size !== orders.length) {
       payload.issues.push({
         code: "custom",
@@ -87,21 +93,130 @@ export const registrationSchema = z
     }
   });
 
-// Contact schema: whatsappUrl/phone non-empty, address non-empty
+// ============================================
+// Shared URL Validation
+// ============================================
+const safeHrefSchema = z
+  .string()
+  .min(1)
+  .max(300)
+  .refine(
+    (value) =>
+      value.startsWith("/") ||
+      /^https?:\/\//i.test(value) ||
+      /^tel:/i.test(value) ||
+      /^mailto:/i.test(value),
+    "Tautan harus berupa URL relatif, HTTP(S), telepon, atau email.",
+  );
+
+// ============================================
+// Hero Settings
+// ============================================
+export const heroSettingsSchema = z.object({
+  cta: z.object({
+    primaryLabel: z.string().min(1).max(60),
+    primaryHref: safeHrefSchema,
+    secondaryLabel: z.string().min(1).max(60),
+    secondaryHref: safeHrefSchema,
+  }),
+
+  benefits: z
+    .array(
+      z.object({
+        id: z.string().min(1),
+        title: z.string().min(1).max(60),
+        description: z.string().min(1).max(120),
+      }),
+    )
+    .length(3),
+});
+
+// ============================================
+// Home Section Settings
+// ============================================
+const sectionCopySchema = z.object({
+  eyebrow: z.string().max(80).optional(),
+  title: z.string().min(1).max(150),
+  titleHighlight: z.string().max(100).optional(),
+  description: z.string().max(500),
+  ctaLabel: z.string().max(60).optional(),
+  ctaHref: safeHrefSchema.optional(),
+});
+
+// ============================================
+// Site Settings (identitas, SEO, data bisnis)
+// ============================================
+export const siteSettingsSchema = z.object({
+  brandName: z.string().min(1).max(60).optional(),
+  legalName: z.string().min(1).max(120).optional(),
+  tagline: z.string().min(1).max(60).optional(),
+  navCtaLabel: z.string().min(1).max(40).optional(),
+  footerFollowText: z.string().min(1).max(200).optional(),
+
+  waMessage: z.string().min(1).max(300).optional(),
+  fleetWaMessage: z.string().min(1).max(300).optional(),
+
+  seoTitle: z.string().min(1).max(70).optional(),
+  seoDescription: z.string().min(1).max(300).optional(),
+  seoKeywords: z.array(z.string().min(1).max(60)).max(20).optional(),
+
+  priceRange: z.string().min(1).max(60).optional(),
+  addressLocality: z.string().min(1).max(80).optional(),
+  addressRegion: z.string().min(1).max(80).optional(),
+  postalCode: z.string().min(1).max(10).optional(),
+  latitude: z.number().min(-90).max(90).optional(),
+  longitude: z.number().min(-180).max(180).optional(),
+});
+
+export const aboutPageSettingsSchema = z.object({
+  sidebarPoints: z.array(z.string().min(1).max(120)).max(6).optional(),
+  ctaTitle: z.string().min(1).max(120).optional(),
+  ctaText: z.string().min(1).max(300).optional(),
+});
+
+export const faqPageSettingsSchema = z.object({
+  title: z.string().min(1).max(100).optional(),
+  titleHighlight: z.string().max(100).optional(),
+  description: z.string().min(1).max(300).optional(),
+  ctaTitle: z.string().min(1).max(100).optional(),
+  ctaText: z.string().min(1).max(300).optional(),
+});
+
+export const homeSectionSettingsSchema = z.object({
+  services: sectionCopySchema.optional(),
+  advantages: sectionCopySchema.optional(),
+  fleet: sectionCopySchema.optional(),
+  testimonials: sectionCopySchema.optional(),
+  registration: sectionCopySchema.optional(),
+  contact: sectionCopySchema.optional(),
+  mapsUrl: safeHrefSchema.optional(),
+  site: siteSettingsSchema.optional(),
+  aboutPage: aboutPageSettingsSchema.optional(),
+  faqPage: faqPageSettingsSchema.optional(),
+});
+
+// ============================================
+// Contact
+// ============================================
 export const contactSchema = z.object({
   whatsappUrl: z.string().min(1),
   phone: z.string().min(1),
   address: z.string().min(1),
+  footerDescription: z.string().max(500).optional(),
+
   socialMedia: z.object({
     instagram: z.string().nullable(),
     facebook: z.string().nullable(),
   }),
+
   heroDescription: z.string().optional(),
   heroImageUrl: z.string().optional(),
   appMockupUrl: z.string().optional(),
+
   homeAboutText: z.string().optional(),
   homeAboutPoints: z.array(z.string()).optional(),
   aboutParagraphs: z.array(z.string()).optional(),
+
   commitments: z
     .array(
       z.object({
@@ -110,15 +225,22 @@ export const contactSchema = z.object({
       }),
     )
     .optional(),
-  // --- VALIDASI UNTUK HERO DINAMIS ---
-  // Hero minimal 3 slide (judul wajib, sub-judul boleh kosong)
+
   heroHeadlines: z.array(z.string().min(1)).min(3).optional(),
   heroSubheadlines: z.array(z.string()).optional(),
   heroImageUrls: z.array(z.string().max(2048)).optional(),
   heroBadges: z.array(z.string().max(100)).optional(),
+
+  // Pengaturan Hero lama tetap opsional.
+  heroSettings: heroSettingsSchema.optional(),
+
+  // Pengaturan judul, deskripsi, dan CTA section beranda.
+  homeSectionSettings: homeSectionSettingsSchema.optional(),
 });
 
-// Fleet schema: array of vehicles
+// ============================================
+// Fleet
+// ============================================
 export const fleetSchema = z.object({
   vehicles: z
     .array(
@@ -139,7 +261,9 @@ export const fleetSchema = z.object({
     .min(1),
 });
 
-// FAQ schema: pertanyaan dan jawaban tidak boleh kosong
+// ============================================
+// FAQ
+// ============================================
 export const faqSchema = z.object({
   items: z
     .array(
@@ -152,7 +276,9 @@ export const faqSchema = z.object({
     .min(1),
 });
 
-// Halaman legal (Syarat & Ketentuan, Kebijakan Privasi): daftar bagian berjudul
+// ============================================
+// Legal
+// ============================================
 const legalSchema = z.object({
   updatedAt: z.string().min(1),
   sections: z
@@ -165,10 +291,13 @@ const legalSchema = z.object({
     )
     .min(1),
 });
+
 export const termsSchema = legalSchema;
 export const privacySchema = legalSchema;
 
-// Map of category names to their schemas
+// ============================================
+// Category validation
+// ============================================
 const schemas: Record<string, z.ZodType> = {
   statistics: statisticsSchema,
   testimonials: testimonialsSchema,
@@ -181,20 +310,18 @@ const schemas: Record<string, z.ZodType> = {
   privacy: privacySchema,
 };
 
-// Validation result type
 export type ValidationResult<T = unknown> =
   | { success: true; data: T }
   | {
       success: false;
-      error: { issues: Array<{ message: string; path: (string | number)[] }> };
+      error: {
+        issues: Array<{
+          message: string;
+          path: (string | number)[];
+        }>;
+      };
     };
 
-/**
- * Validate data for a specific content category using the appropriate Zod schema.
- * @param category - One of: 'statistics', 'testimonials', 'services', 'registration', 'contact'
- * @param data - Unknown data to validate
- * @returns Validation result with parsed data on success, or error details on failure
- */
 export function validateCategory(
   category: string,
   data: unknown,
@@ -207,7 +334,12 @@ export function validateCategory(
     return {
       success: false,
       error: {
-        issues: [{ message: `Invalid category: ${category}`, path: [] }],
+        issues: [
+          {
+            message: `Invalid category: ${category}`,
+            path: [],
+          },
+        ],
       },
     };
   }
@@ -215,7 +347,10 @@ export function validateCategory(
   const result = schema.safeParse(data);
 
   if (result.success) {
-    return { success: true, data: result.data };
+    return {
+      success: true,
+      data: result.data,
+    };
   }
 
   return {

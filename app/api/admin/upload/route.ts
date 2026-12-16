@@ -1,9 +1,10 @@
 import { NextResponse } from "next/server";
-import { isAuthenticated } from "@/lib/auth";
 import { writeFile, mkdir } from "fs/promises";
 import path from "path";
+import { isAuthenticated } from "@/lib/auth";
 
 const ALLOWED_EXTENSIONS = ["jpg", "jpeg", "png", "webp", "svg"];
+
 const ALLOWED_TYPES = [
   "image/jpeg",
   "image/png",
@@ -11,6 +12,7 @@ const ALLOWED_TYPES = [
   "image/svg+xml",
   "application/octet-stream",
 ];
+
 const MAX_FILE_SIZE = 5 * 1024 * 1024; // 5MB
 
 const UPLOAD_DIRS: Record<string, string> = {
@@ -24,6 +26,7 @@ const UPLOAD_DIRS: Record<string, string> = {
 export async function POST(request: Request) {
   // Check auth
   const authenticated = await isAuthenticated();
+
   if (!authenticated) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
@@ -48,6 +51,7 @@ export async function POST(request: Request) {
 
     // Validate file extension (more reliable than MIME type in some environments)
     const ext = file.name.split(".").pop()?.toLowerCase() || "";
+
     if (!ALLOWED_EXTENSIONS.includes(ext)) {
       return NextResponse.json(
         {
@@ -93,6 +97,7 @@ export async function POST(request: Request) {
     return NextResponse.json({ url: publicUrl }, { status: 200 });
   } catch (error) {
     console.error("Upload error:", error);
+
     return NextResponse.json(
       {
         error: `Upload failed: ${error instanceof Error ? error.message : "Unknown error"}`,

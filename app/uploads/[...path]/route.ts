@@ -32,6 +32,7 @@ export async function GET(
     const data = await readFile(filePath);
     const ext = path.extname(filePath).toLowerCase();
     const contentType = MIME[ext] ?? "application/octet-stream";
+
     return new NextResponse(data, {
       status: 200,
       headers: {

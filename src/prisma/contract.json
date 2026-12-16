@@ -127,6 +127,13 @@
                   "kind": "scalar"
                 }
               },
+              "heroSettings": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/json@1",
+                  "kind": "scalar"
+                }
+              },
               "heroSubheadlines": {
                 "nullable": true,
                 "type": {
@@ -145,6 +152,13 @@
                 "nullable": true,
                 "type": {
                   "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "homeSectionSettings": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/json@1",
                   "kind": "scalar"
                 }
               },
@@ -223,6 +237,9 @@
                 "heroImageUrls": {
                   "column": "heroImageUrls"
                 },
+                "heroSettings": {
+                  "column": "heroSettings"
+                },
                 "heroSubheadlines": {
                   "column": "heroSubheadlines"
                 },
@@ -231,6 +248,9 @@
                 },
                 "homeAboutText": {
                   "column": "homeAboutText"
+                },
+                "homeSectionSettings": {
+                  "column": "homeSectionSettings"
                 },
                 "id": {
                   "column": "id"
@@ -918,6 +938,11 @@
                   "dataType": "pg/json",
                   "nullable": true
                 },
+                "heroSettings": {
+                  "codecId": "pg/json@1",
+                  "dataType": "pg/json",
+                  "nullable": true
+                },
                 "heroSubheadlines": {
                   "codecId": "pg/json@1",
                   "dataType": "pg/json",
@@ -931,6 +956,11 @@
                 "homeAboutText": {
                   "codecId": "pg/text@1",
                   "dataType": "pg/text",
+                  "nullable": true
+                },
+                "homeSectionSettings": {
+                  "codecId": "pg/json@1",
+                  "dataType": "pg/json",
                   "nullable": true
                 },
                 "id": {
@@ -1460,7 +1490,7 @@
         "kind": "postgres-schema"
       }
     },
-    "storageHash": "8b643c8403db220b5cfda55b40de2be9ff2987b82025c050ff23a9735b483195"
+    "storageHash": "3ac9a17e5bb1907d2a0c98c53e8fcfc95f973b0b0ecf25a0ba844ea45ad192aa"
   },
   "execution": {
     "executionHash": "d1942b97ea225ca315b66e299dc499ac5e46ac0af6280d841b8c23bd99cc64d7",

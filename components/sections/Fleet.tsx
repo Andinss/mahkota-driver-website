@@ -10,14 +10,29 @@ import {
   SlidersHorizontalIcon,
   ArrowRight01Icon,
 } from "@hugeicons/core-free-icons";
-import type { FleetData, FleetVehicle } from "@/types/content";
-
-const getWaLink = (text: string) =>
-  `https://wa.me/6289531536509?text=${encodeURIComponent(text)}`;
+import type { FleetData, FleetVehicle, SectionCopy } from "@/types/content";
+import {
+  SITE_DEFAULTS,
+  buildWaLink,
+  fillCarName,
+} from "@/lib/site-settings";
 
 type FilterType = "all" | "best" | "matic" | "manual";
 
-export default function Fleet({ fleet }: { fleet: FleetData }) {
+interface FleetProps {
+  fleet: FleetData;
+  settings?: Partial<SectionCopy>;
+  whatsappUrl: string;
+  /** Pesan WhatsApp per mobil. {mobil} diganti nama mobil. */
+  waMessageTemplate?: string;
+}
+
+export default function Fleet({
+  fleet,
+  settings,
+  whatsappUrl,
+  waMessageTemplate = SITE_DEFAULTS.fleetWaMessage,
+}: FleetProps) {
   const [filter, setFilter] = useState<FilterType>("all");
 
   const filteredVehicles: FleetVehicle[] = fleet.vehicles.filter((car) => {
@@ -28,7 +43,12 @@ export default function Fleet({ fleet }: { fleet: FleetData }) {
     return true;
   });
 
-  // Gunakan IconSvgElement dari @hugeicons/react, bukan ElementType
+  const eyebrow = settings?.eyebrow || "";
+  const title = settings?.title || "Armada";
+  const titleHighlight = settings?.titleHighlight || "Terlaris";
+  const description = settings?.description || "";
+  const ctaLabel = settings?.ctaLabel || "Tanya Sewa";
+
   const tabs: { key: FilterType; label: string; icon: IconSvgElement }[] = [
     { key: "all", label: "Semua", icon: Car01Icon },
     { key: "best", label: "Terlaris", icon: StarIcon },
@@ -40,9 +60,13 @@ export default function Fleet({ fleet }: { fleet: FleetData }) {
     <section className="sec nv2" id="armada">
       <div className="w">
         <div className="fh">
+          {eyebrow && <p className="ey">{eyebrow}</p>}
+
           <h2>
-            Armada <span className="y">Terlaris</span>
+            {title} <span className="y">{titleHighlight}</span>
           </h2>
+
+          {description && <p className="lead">{description}</p>}
         </div>
 
         <div className="tabs">
@@ -72,7 +96,6 @@ export default function Fleet({ fleet }: { fleet: FleetData }) {
                 </span>
               )}
 
-              {/* Image Container */}
               {car.imageUrl && (
                 <div className="cp relative w-full h-[200px] mb-4">
                   <Image
@@ -97,13 +120,14 @@ export default function Fleet({ fleet }: { fleet: FleetData }) {
               <div className="mt-auto pt-4 w-full">
                 <a
                   className="btn by w-full justify-center"
-                  href={getWaLink(
-                    `Halo Mahkota Drive, saya tertarik menyewa ${car.name}. Bisa info detailnya?`,
+                  href={buildWaLink(
+                    whatsappUrl,
+                    fillCarName(waMessageTemplate, car.name),
                   )}
                   target="_blank"
                   rel="noopener noreferrer"
                 >
-                  Tanya Sewa
+                  {ctaLabel}
                   <span className="ms">
                     <HugeiconsIcon icon={ArrowRight01Icon} size="1em" />
                   </span>

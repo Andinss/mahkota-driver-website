@@ -5,6 +5,7 @@ import { useDashboard } from "../_components/DashboardShell";
 
 export default function StatisticsPage() {
   const { content, save } = useDashboard();
+
   return (
     <StatisticsTab
       data={content.statistics}

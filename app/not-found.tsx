@@ -11,16 +11,20 @@ export default function NotFound() {
             <HugeiconsIcon icon={Alert02Icon} size="1em" />
           </span>
         </div>
+
         <h1 className="text-4xl font-extrabold text-ink mb-4 tracking-tight">
           404
         </h1>
+
         <h2 className="text-xl font-bold text-ink mb-2">
           Halaman Tidak Ditemukan
         </h2>
+
         <p className="text-mu mb-8">
           Maaf, halaman yang Anda cari mungkin telah dihapus, diubah namanya,
           atau tidak pernah ada.
         </p>
+
         <Link href="/" className="btn bd">
           <span className="ms">
             <HugeiconsIcon icon={ArrowLeft01Icon} size="1em" />
